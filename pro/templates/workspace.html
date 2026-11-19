@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+  <meta charset="UTF-8">
+  <title>工作区 - HHXPOINT</title>
+  <!-- 专业的代码图标，无需外部文件 -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2358a6ff%22/><text x=%2250%22 y=%2265%22 font-size=%2255%22 fill=%22white%22 font-family=%22Arial,sans-serif%22 font-weight=%22bold%22 text-anchor=%22middle%22>HX</text></svg>">
+  
+
+
+
+
+
+  <!-- 引入各种原本的依赖 -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script> 
+   window.MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            processEscapes: true,
+            processEnvironments: true
+        },
+        options: {
+            skipHtmlTags: ['script', 'style']
+        },
+        svg: { 
+            fontCache: 'global' 
+        }
+    };
+
+
+
+
+
+  </script>
+
+
+
+
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* ================= 保留你的主题系统 ================= */
+    :root {
+      --bg: #0d1117;
+      --nav: #161b22;
+      --panel: #0d1117;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --accent: #238636;
+      --header-text: #8b949e;
+      --resizer: #30363d;
+      --resizer-hover: #58a6ff;
+      --font-main: 'JetBrains Mono', 'Fira Code', monospace;
+      --stdout-bg: rgba(0, 0, 0, 0.15);
+      --stdout-color: #7ee787;
+    }
+
+    [data-theme='light'] {
+      --bg: #ffffff;
+      --nav: #f6f8fa;
+      --panel: #ffffff;
+      --border: #d0d7de;
+      --text: #24292f;
+      --accent: #1f883d;
+      --header-text: #57606a;
+      --resizer: #d0d7de;
+      --resizer-hover: #0969da;
+      --stdout-bg: #fcfcfc;
+      --stdout-color: #116329;
+    }
+
+    [data-theme='eye'] {
+      --bg: #F4ECD8;
+      --nav: #EBE0C8;
+      --panel: #F4ECD8;
+      --border: #D9CBB0;
+      --text: #5A4D41;
+      --accent: #6C7A58;
+      --header-text: #8C7D6B;
+      --resizer: #D9CBB0;
+      --resizer-hover: #A89F91;
+      --stdout-bg: rgba(90, 77, 65, 0.05);
+      --stdout-color: #4F633C;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    /* 顶部导航 */
+    .navbar {
+      height: 50px;
+      background: var(--nav);
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-weight: bold;
+      color: #58a6ff;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .nav-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #111;
+    }
+
+    .btn-profile {
+      color: #58a6ff;
+      border-color: #58a6ff;
+      background: rgba(88, 166, 255, 0.08);
+      font-weight: bold;
+    }
+
+    select,
+    button {
+      font-family: var(--font-main);
+      outline: none;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 5px 12px;
+      font-size: 13px;
+    }
+
+    /* 你的特色按钮 */
+    .btn-snap {
+      color: #a371f7;
+      border-color: #a371f7;
+      font-weight: bold;
+    }
+
+    .btn-clear {
+      color: #f85149;
+      border-color: #f85149;
+      font-weight: bold;
+    }
+
+    /* 分栏布局 (LeetCode Style) */
+    .wrapper {
+      display: flex;
+      height: calc(100vh - 50px);
+      width: 100%;
+    }
+
+    /* 左侧：题目描述 */
+    #left-panel {
+      width: 45%;
+      padding: 20px;
+      overflow-y: auto;
+      box-sizing: border-box;
+      line-height: 1.6;
+    }
+
+    #left-panel pre {
+      background: var(--stdout-bg);
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--font-main);
+    }
+
+    #left-panel code {
+      font-family: var(--font-main);
+      background: rgba(128, 128, 128, 0.2);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* 拖拽条 */
+    .resizer-h {
+      width: 6px;
+      background: var(--resizer);
+      cursor: col-resize;
+      transition: 0.3s;
+    }
+
+    .resizer-h:hover {
+      background: var(--resizer-hover);
+    }
+
+    /* 右侧：编辑器 + 控制台 */
+    #right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel);
+    }
+
+    #editor-container {
+      flex: 1;
+      min-height: 200px;
+    }
+
+    .resizer-v {
+      height: 6px;
+      background: var(--resizer);
+      cursor: row-resize;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* 底部控制台区域 */
+    #console-area {
+      height: 35%;
+      display: flex;
+      flex-direction: column;
+      background: var(--nav);
+    }
+
+    .console-header {
+      display: flex;
+      background: var(--nav);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--header-text);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: #58a6ff;
+      border-bottom-color: #58a6ff;
+    }
+
+    .tab-content {
+      display: none;
+      flex: 1;
+      padding: 10px;
+      overflow: auto;
+      flex-direction: column;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      font-family: var(--font-main);
+      resize: none;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .action-bar {
+      padding: 10px;
+      background: var(--nav);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .btn-run {
+      background: rgba(128, 128, 128, 0.2);
+      border: none;
+      font-weight: bold;
+    }
+
+    .btn-run:hover {
+      background: rgba(128, 128, 128, 0.4);
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-weight: bold;
+      padding: 6px 20px;
+    }
+
+    .btn-submit:hover {
+      filter: brightness(1.2);
+    }
+
+    /* 状态图标 */
+    .tc-block {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: white;
+      margin-right: 5px;
+      margin-bottom: 5px;
+    }
+
+    .bg-AC {
+      background: #238636;
+    }
+
+    .bg-WA {
+      background: #da3633;
+    }
+
+    .bg-TLE {
+      background: #8957e5;
+    }
+
+    .bg-RE {
+      background: #d29922;
+    }
+
+    .bg-CE {
+      background: #d29922;
+      color: black;
+    }
+
+    .bg-SE {
+      background: #484f58;
+    }
+
+
+
+    /* 1. 给光标添加彩色外发光 */
+.monaco-editor .cursor {
+    background-color: #58afff !important; /* 光标的主色调 */
+    box-shadow: 0 0 12px 2px rgba(88, 175, 255, 0.8), 
+                0 0 5px 0px rgba(255, 255, 255, 0.5); /* 核心发光层 */
+    border-radius: 2px; /* 圆角光标更现代 */
+    width: 2.5px !important; /* 稍微加粗一点点，更有质感 */
+}
+
+/* 2. 当前行高亮区域的呼吸感 (可选) */
+.monaco-editor .view-overlays .current-line {
+    background: rgba(88, 166, 255, 0.05); /* 极淡的蓝色背景 */
+    border: none;
+    border-left: 2px solid rgba(88, 166, 255, 0.3); /* 左侧有一条淡淡的竖线 */
+}
+
+/* 3. 编辑器容器本身的微弱呼吸阴影 */
+#editor-container {
+    transition: box-shadow 0.3s ease;
+}
+
+#editor-container:focus-within {
+    box-shadow: inset 0 0 15px rgba(88, 166, 255, 0.1);
+}
+
+
+
+    /* ================= 你的 Snap 截图功能样式完美保留 ================= */
+    #snap-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 99999;
+      display: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+
+    #snap-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100%;
+      padding-top: 60px;
+      box-sizing: border-box;
+    }
+
+    #snap-container {
+      padding: 40px;
+      background: linear-gradient(145deg, #3b4252, #2e3440);
+      display: inline-block;
+      border-radius: 12px;
+      box-sizing: border-box;
+    }
+
+    .mac-window {
+      background: #21252b;
+      border-radius: 10px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      min-width: 450px;
+      max-width: 900px;
+      text-align: left;
+    }
+
+    .mac-header {
+      padding: 14px 20px;
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .mac-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red {
+      background: #ff5f56;
+    }
+
+    .dot-yellow {
+      background: #ffbd2e;
+    }
+
+    .dot-green {
+      background: #27c93f;
+    }
+
+    .mac-body {
+      padding: 24px;
+    }
+
+    .mac-body pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .mac-body pre code.hljs {
+      background: transparent !important;
+      font-family: var(--font-main);
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 0;
+    }
+
+    .snap-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 12px 24px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-main);
+      font-weight: bold;
+    }
+
+
+    /* 专业结果卡片样式 */
+        .res-card {
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid transparent;
+            margin-bottom: 20px;
+        }
+        .res-card-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .res-card-line {
+            height: 1px;
+            background: rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            width: 100%;
+        }
+        .res-card-stats {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* AC 状态：浅绿 */
+        .card-ac { background-color: #e6f4ea; color: #1e7e34; border-color: #c3e6cb; }
+        /* WA 状态：浅红 */
+        .card-wa { background-color: #fce8e6; color: #d93025; border-color: #fad2cf; }
+        /* TLE/RE 状态：浅黄/橙 */
+        .card-warn { background-color: #fff4e5; color: #b05a00; border-color: #ffe2b3; }
+        /* CE 状态：浅灰 */
+        .card-ce { background-color: #f1f3f4; color: #5f6368; border-color: #dadce0; }
+
+        /* 对比区域 */
+        .diff-section {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .diff-box {
+            background: rgba(0,0,0,0.05);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .diff-label {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            color: inherit;
+            opacity: 0.7;
+        }
+        .diff-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: var(--font-main);
+            font-size: 14px;
+        }
+
+
+        /* ================= 样例增强样式 ================= */
+        .sample-wrapper {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .sample-box {
+            background: var(--nav);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        .sample-box:hover {
+            border-color: #58a6ff;
+        }
+        .sample-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(128,128,128,0.1);
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--header-text);
+        }
+        .btn-copy-sample {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 2px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        .btn-copy-sample:hover {
+            background: var(--border);
+            color: #fff;
+        }
+        .btn-copy-sample:active {
+            transform: scale(0.9);
+        }
+        .sample-content {
+            padding: 12px;
+            font-family: var(--font-main);
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        /* 隐藏原有的 Markdown 样例标题，由我们自定义 UI 替代 */
+        .hidden-sample-title { display: none !important; }
+
+        .action-left {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .btn-pk {
+          color: #58a6ff;
+          border-color: #58a6ff;
+          font-weight: bold;
+          background: rgba(88, 166, 255, 0.08);
+        }
+
+        .btn-pk:hover {
+          background: rgba(88, 166, 255, 0.18);
+        }
+
+        .pk-indicator {
+          font-size: 12px;
+          color: #3fb950;
+          border: 1px solid rgba(63, 185, 80, 0.35);
+          background: rgba(35, 134, 54, 0.14);
+          border-radius: 999px;
+          padding: 4px 10px;
+          font-weight: 700;
+        }
+
+        .pk-modal {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.55);
+          display: none;
+          align-items: center;
+          justify-content: center;
+          z-index: 10001;
+        }
+
+        .pk-modal-card {
+          width: 520px;
+          max-width: calc(100vw - 32px);
+          background: var(--nav);
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .pk-modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 14px 16px;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .pk-modal-title {
+          margin: 0;
+          font-size: 16px;
+          color: #58a6ff;
+        }
+
+        .pk-close {
+          border: none;
+          background: transparent;
+          color: var(--text);
+          font-size: 22px;
+          cursor: pointer;
+          padding: 0;
+          line-height: 1;
+        }
+
+        .pk-modal-body {
+          padding: 16px;
+        }
+
+        .pk-actions {
+          display: flex;
+          gap: 10px;
+          margin-bottom: 12px;
+          flex-wrap: wrap;
+        }
+
+        .pk-join-row {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+
+        .pk-join-row input {
+          flex: 1;
+          background: var(--bg);
+          border: 1px solid var(--border);
+          color: var(--text);
+          border-radius: 6px;
+          padding: 8px 10px;
+          outline: none;
+        }
+
+        .pk-room {
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.02);
+          padding: 12px;
+        }
+
+        .pk-room p {
+          margin: 6px 0;
+          font-size: 13px;
+        }
+
+        .pk-code {
+          color: #58a6ff;
+          font-weight: 700;
+          letter-spacing: 0.5px;
+        }
+
+        .pk-players {
+          margin-top: 10px;
+          display: grid;
+          gap: 8px;
+        }
+
+        .pk-player-item {
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          padding: 8px 10px;
+          background: rgba(255, 255, 255, 0.02);
+          font-size: 13px;
+        }
+
+        .pk-msg {
+          min-height: 18px;
+          color: #f85149;
+          font-size: 12px;
+          margin-top: 8px;
+        }
+
+        .pk-mode-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 10px;
+        }
+
+        .pk-mode-btn {
+          border: 1px solid var(--border);
+          color: var(--text);
+          background: rgba(255, 255, 255, 0.03);
+          padding: 7px 10px;
+          border-radius: 8px;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .pk-mode-btn.active {
+          border-color: #58a6ff;
+          color: #58a6ff;
+          background: rgba(88, 166, 255, 0.12);
+        }
+
+        .pk-rank-setting {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 10px;
+          font-size: 12px;
+          color: #8b949e;
+        }
+
+        .pk-rank-setting select {
+          padding: 5px 8px;
+        }
+
+        .pk-timer-live {
+          font-size: 12px;
+          color: #ffcc66;
+          border: 1px solid rgba(255, 204, 102, 0.35);
+          background: rgba(210, 153, 34, 0.18);
+          border-radius: 999px;
+          padding: 4px 10px;
+          font-weight: 800;
+        }
+
+        .pk-toast-wrap {
+          position: fixed;
+          right: 16px;
+          top: 74px;
+          z-index: 10030;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          pointer-events: none;
+        }
+
+        .pk-toast {
+          min-width: 280px;
+          max-width: 420px;
+          background: linear-gradient(135deg, #1f2733, #141a23);
+          border: 1px solid rgba(88, 166, 255, 0.45);
+          border-radius: 12px;
+          box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+          color: #dbe9ff;
+          padding: 12px 14px;
+          animation: pk-slide-in 0.28s ease-out;
+        }
+
+        .pk-toast-title {
+          font-size: 14px;
+          font-weight: 800;
+          margin-bottom: 4px;
+          color: #58a6ff;
+        }
+
+        .pk-toast-body {
+          font-size: 13px;
+          line-height: 1.5;
+        }
+
+        .pk-rank-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.55);
+          display: none;
+          align-items: center;
+          justify-content: center;
+          z-index: 10040;
+        }
+
+        .pk-rank-card {
+          width: 560px;
+          max-width: calc(100vw - 24px);
+          background: #121924;
+          border: 1px solid rgba(88, 166, 255, 0.4);
+          border-radius: 14px;
+          box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+          overflow: hidden;
+        }
+
+        .pk-rank-head {
+          padding: 14px 16px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+          color: #58a6ff;
+          font-weight: 800;
+        }
+
+        .pk-rank-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 13px;
+        }
+
+        .pk-rank-table th,
+        .pk-rank-table td {
+          padding: 10px 12px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          text-align: left;
+        }
+
+        .pk-rank-close {
+          margin: 12px;
+          float: right;
+        }
+
+        @keyframes pk-slide-in {
+          from {
+            transform: translateX(24px);
+            opacity: 0;
+          }
+          to {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+
+.pk-rank-user {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.pk-rank-avatar {
+width: 26px;
+height: 26px;
+border-radius: 50%;
+object-fit: cover;
+border: 1px solid var(--header-border);
+background: #111;
+}
+
+.pk-start-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 10080;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(88, 166, 255, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 70% 60%, rgba(63, 185, 80, 0.2) 0%, transparent 42%),
+    rgba(1, 6, 12, 0.82);
+  backdrop-filter: blur(5px);
+}
+
+.pk-start-number {
+  font-family: 'Orbitron', 'JetBrains Mono', monospace;
+  font-size: clamp(64px, 12vw, 180px);
+  font-weight: 900;
+  color: #eaf6ff;
+  letter-spacing: 4px;
+  text-shadow:
+    0 0 12px rgba(88, 166, 255, 0.6),
+    0 0 28px rgba(88, 166, 255, 0.45),
+    0 0 58px rgba(63, 185, 80, 0.32);
+  transform: scale(0.7);
+  opacity: 0;
+}
+
+.pk-start-number.show {
+  animation: pk-start-pop 0.7s ease forwards;
+}
+
+.pk-start-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #9ecbff;
+  letter-spacing: 1.5px;
+}
+
+@keyframes pk-start-pop {
+  0% {
+    transform: scale(0.5) translateY(12px);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.08) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+
+  </style>
+</head>
+
+
+
+
+
+
+
+
+
+
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">⬅ 返回题库</a>
+
+    <div id="pk-nav-controls" style="display:none; margin-left: 20px; align-items: center; gap: 10px;">
+      <button class="btn-snap" onclick="changePkProblem(-1)" id="btn-pk-prev">⬅ 上一题</button>
+      <span id="pk-problem-step" style="color: #c9d1d9; font-weight: bold; font-size: 14px;">1 / 1</span>
+      <button class="btn-snap" onclick="changePkProblem(1)" id="btn-pk-next">下一题 ➡</button>
+    </div>
+
+    <div class="nav-right">
+        {% if current_user %}
+          <span class="nav-user"><img class="nav-avatar" src="{{ current_user.display_avatar }}" onerror="this.onerror=null;this.src='{{ current_user.fallback_avatar }}';" alt="avatar"><span>{{ current_user.display_name }}</span></span>
+          <button class="btn-profile" onclick="location.href='{{ url_for('profile') }}'">个人资料</button>
+        {% endif %}
+        <span class="pk-timer-live" id="pk-timer-live" style="display:none;">00.00.00</span>
+        <select id="themeSelect" onchange="changeTheme(this.value)">
+            <option value="dark">🌙 Dark Mode</option>
+            <option value="light">☀️ Light Mode</option>
+            <option value="eye">📖 Eye Protect</option>
+        </select>
+        <select id="language" onchange="updateMonacoLang()">
+            <option value="cpp">C++ 17</option>
+            <option value="python">Python 3</option>
+            <option value="java">Java 11</option>
+            <option value="go">Go 1.x</option>
+            <option value="rust">Rust</option>
+        </select>
+        <button class="btn-snap" onclick="openSnapPreview()">📸 SNAP</button>
+        <button class="btn-clear" onclick="clearEditor()">🗑️ CLEAR</button>
+    </div>
+  </nav>
+
+  <div class="wrapper">
+    <div id="left-panel">
+      <h1 id="prob-title">Loading...</h1>
+      <div style="color:var(--header-text); font-size: 12px; margin-bottom: 20px;" id="prob-meta"></div>
+      <div id="prob-content"></div>
+    </div>
+
+    <div class="resizer-h" id="resizerH"></div>
+
+    <div id="right-panel">
+      <div id="editor-container"></div>
+      <div class="resizer-v" id="resizerV"></div>
+
+      <div id="console-area">
+        <div class="console-header">
+          <div class="tab-btn active" onclick="switchTab('input')" id="tab-btn-input">自测输入</div>
+          <div class="tab-btn" onclick="switchTab('output')" id="tab-btn-output">运行结果</div>
+          <div class="tab-btn" onclick="switchTab('judge')" id="tab-btn-judge" style="color:#58a6ff;">评测结果</div>
+        </div>
+
+        <div id="tab-input" class="tab-content active">
+          <textarea id="stdin" placeholder="在此输入自定义测试数据..."></textarea>
+        </div>
+        <div id="tab-output" class="tab-content">
+          <textarea id="stdout" readonly placeholder="本地运行的输出将显示在这里..."></textarea>
+        </div>
+        <div id="tab-judge" class="tab-content">
+          <h2 id="judge-status" style="margin-top:0;">等待提交...</h2>
+          <div id="judge-details"></div>
+        </div>
+
+        <div class="action-bar">
+          <div class="action-left">
+            <button class="btn-run" onclick="runLocal()">▶ 运行代码 (Run Local)</button>
+            <span class="pk-indicator" id="pk-indicator" style="display:none;">PK 进行中</span>
+          </div>
+          <button class="btn-submit" id="btn-submit" onclick="submitCode()">☁️ 提交评测 (Submit)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pk-modal" id="pk-modal">
+    <div class="pk-modal-card">
+      <div class="pk-modal-header">
+        <h3 class="pk-modal-title">实时 PK 对战</h3>
+        <button class="pk-close" onclick="closePkDialog()">&times;</button>
+      </div>
+      <div class="pk-modal-body">
+        <div class="pk-mode-row">
+          <button class="pk-mode-btn active" id="pk-mode-duel" onclick="selectPkMode('duel')">双人对战</button>
+          <button class="pk-mode-btn" id="pk-mode-rank" onclick="selectPkMode('rank')">多人排位</button>
+        </div>
+        <div class="pk-rank-setting" id="pk-rank-setting" style="display:none;">
+          <span>排位人数</span>
+          <select id="pk-max-players">
+            <option value="3">3人</option>
+            <option value="4" selected>4人</option>
+            <option value="5">5人</option>
+            <option value="6">6人</option>
+          </select>
+        </div>
+
+        <div class="pk-row" style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+            <span class="pk-label">语言限定</span>
+            <button id="pk-lang-any" class="pk-pill active" type="button" onclick="setPkLangLimit('any')">不限</button>
+            <button id="pk-lang-cpp" class="pk-pill" type="button" onclick="setPkLangLimit('cpp')">C++</button>
+            <button id="pk-lang-java" class="pk-pill" type="button" onclick="setPkLangLimit('java')">Java</button>
+            <button id="pk-lang-python" class="pk-pill" type="button" onclick="setPkLangLimit('python')">Python</button>
+            <button id="pk-lang-go" class="pk-pill" type="button" onclick="setPkLangLimit('go')">Go</button>
+            <button id="pk-lang-rust" class="pk-pill" type="button" onclick="setPkLangLimit('rust')">Rust</button>
+        </div>
+        
+        <div class="pk-actions">
+          <button class="btn-pk" onclick="createPkRoom()">创建房间</button>
+          <button class="btn-run" onclick="copyPkCode()">复制邀请码</button>
+          <button class="btn-clear" onclick="leavePkLocal()">退出 PK</button>
+        </div>
+        <div class="pk-join-row">
+          <input id="pk-join-input" placeholder="输入邀请码加入对战">
+          <button class="btn-submit" onclick="joinPkRoom()">加入</button>
+        </div>
+        <div class="pk-room" id="pk-room" style="display:none;">
+          <p>房间码: <span id="pk-room-code" class="pk-code">-</span></p>
+          <p id="pk-room-status">状态: 未开始</p>
+          <p id="pk-room-timer">赛时: 00.00.00</p>
+          <div id="pk-players" class="pk-players"></div>
+        </div>
+        <div class="pk-msg" id="pk-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pk-toast-wrap" class="pk-toast-wrap"></div>
+
+  <div class="pk-rank-overlay" id="pk-rank-overlay">
+    <div class="pk-rank-card">
+      <div class="pk-rank-head" id="pk-rank-head">最终排名</div>
+      <table class="pk-rank-table" id="pk-rank-table">
+        <thead>
+          <tr>
+            <th>名次</th>
+            <th>选手</th>
+            <th>进度/状态</th>
+            <th>最后AC用时(秒)</th>
+            <th>提交数</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <button class="btn-run pk-rank-close" onclick="closeRankModal()">关闭</button>
+    </div>
+  </div>
+
+  <div class="pk-start-overlay" id="pk-start-overlay">
+    <div class="pk-start-number" id="pk-start-number">3</div>
+    <div class="pk-start-sub">MATCH STARTING</div>
+  </div>
+
+  <div id="snap-overlay">
+    <div id="snap-wrapper">
+      <div id="snap-container">
+        <div class="mac-window">
+          <div class="mac-header">
+            <div class="mac-dot dot-red"></div>
+            <div class="mac-dot dot-yellow"></div>
+            <div class="mac-dot dot-green"></div>
+          </div>
+          <div class="mac-body">
+            <pre><code id="snap-code-block" class="language-cpp"></code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="snap-actions">
+        <button class="action-btn" onclick="copySnapImage()">📋 复制长图</button>
+        <button class="action-btn" onclick="downloadSnapPNG()">🖼️ 下载长图</button>
+        <button class="action-btn" style="color: #ff7b72;" onclick="closeSnapPreview()">❌ 关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+
+
+
+  <script>
+    const pid = "{{ pid }}"; 
+    const urlParams = new URLSearchParams(window.location.search);
+    const pkRoomCodeFromUrl = urlParams.get('pk_room');
+    const pkNeedCountdown = urlParams.get('pk_countdown') === '1';
+    let editor;
+    const codes = {
+      cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    return 0;\n}',
+      python: '# Write your code here\n',
+      java: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}',
+      go: 'package main\n\nimport "fmt"\n\nfunc main() {\n    // Write your code here\n    fmt.Println("hello")\n}\n',
+      rust: 'fn main() {\n    // Write your code here\n    println!("hello");\n}\n'
+    };
+
+    const currentUsername = "{{ current_user.username if current_user else '' }}";
+    let pkRoomCode = null;
+    let pkPolling = null;
+    let pkLiveTimerTick = null;
+    let pkLiveStartedAtMs = null;
+    let pkMode = 'duel';
+    let pkLangLimit = 'any';
+
+    function setPkLangLimit(lang) {
+      pkLangLimit = lang;
+      const langs = ['any', 'cpp', 'java', 'python', 'go', 'rust'];
+      langs.forEach(l => {
+        const btn = document.getElementById(`pk-lang-${l}`);
+        if (btn) btn.classList.toggle('active', l === lang);
+      });
+    }
+
+    let pkMatchActive = false;
+    let pkRoomStatus = 'waiting';
+    let pkLastEventId = 0;
+    let pkRankDismissedRoom = null;
+    let pkFinishedNotifiedRoom = null;
+    let pkFinalRankShownRoom = null;
+    let pkRedirectToRoomDone = false;
+    let pkCountdownRunning = false;
+    let pkCountdownDone = !pkNeedCountdown;
+
+    window.onload = async () => {
+      const res = await fetch(`/api/problem/${pid}`);
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('prob-title').innerText = `${data.pid}: ${data.title}`;
+        document.getElementById('prob-meta').innerText = `时间限制: ${data.time_limit}ms | 内存限制: ${data.memory_limit}MB`;
+        document.getElementById('prob-content').innerHTML = marked.parse(data.markdown);
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            try { await window.MathJax.typesetPromise(); } catch (err) {}
+        }
+        enhanceSamples();
+      } else {
+        document.getElementById('prob-title').innerText = "题目加载失败";
+        document.getElementById('prob-content').innerText = data.error;
+      }
+
+      require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } });
+      require(['vs/editor/editor.main'], function () {
+        monaco.editor.defineTheme('eye-protect-theme', { base: 'vs', inherit: true, rules: [{ background: 'F4ECD8' }], colors: { 'editor.background': '#F4ECD8' } });
+
+        editor = monaco.editor.create(document.getElementById('editor-container'), {
+          value: codes.cpp, language: 'cpp', theme: 'vs-dark', automaticLayout: true, fontSize: 16,
+          fontFamily: "'JetBrains Mono', monospace", minimap: { enabled: false },
+          cursorSmoothCaretAnimation: 'on', cursorBlinking: 'phase', cursorStyle: 'line',
+          mouseWheelZoom: true, smoothScrolling: true
+        });
+      });
+
+      if (pkRoomCodeFromUrl) {
+        pkRoomCode = pkRoomCodeFromUrl;
+        pkLastEventId = 0;
+        document.getElementById('pk-indicator').style.display = 'inline-block';
+        startPkPolling();
+      }
+    };
+
+    const resizerH = document.getElementById('resizerH'), leftSide = document.getElementById('left-panel');
+    let isResizingH = false; resizerH.addEventListener('mousedown', () => { isResizingH = true; document.body.style.cursor = 'col-resize'; leftSide.style.pointerEvents = 'none'; });
+    const resizerV = document.getElementById('resizerV'), consoleArea = document.getElementById('console-area');
+    let isResizingV = false; resizerV.addEventListener('mousedown', () => { isResizingV = true; document.body.style.cursor = 'row-resize'; document.getElementById('right-panel').style.pointerEvents = 'none'; });
+    document.addEventListener('mousemove', (e) => {
+      if (isResizingH) { const w = (e.clientX / document.body.offsetWidth) * 100; if (w > 20 && w < 80) leftSide.style.width = w + '%'; }
+      if (isResizingV) { const h = ((document.body.offsetHeight - e.clientY) / document.body.offsetHeight) * 100; if (h > 10 && h < 80) consoleArea.style.height = h + '%'; }
+    });
+    document.addEventListener('mouseup', () => { isResizingH = isResizingV = false; document.body.style.cursor = 'default'; leftSide.style.pointerEvents = 'auto'; document.getElementById('right-panel').style.pointerEvents = 'auto'; });
+
+    // ==========================================
+    // 🔓 系统安全后门操作区
+    // ==========================================
+    function changeTheme(theme) { document.body.setAttribute('data-theme', theme); monaco.editor.setTheme(theme === 'light' ? 'vs' : (theme === 'eye' ? 'eye-protect-theme' : 'vs-dark')); }
+
+    function updateMonacoLang() {
+      const lang = document.getElementById('language').value;
+      if (!editor) return;
+      monaco.editor.setModelLanguage(editor.getModel(), lang);
+      window._SYSTEM_ALLOW_INJECT = true;
+      editor.setValue(codes[lang]);
+      window._SYSTEM_ALLOW_INJECT = false;
+    }
+
+    function clearEditor() {
+      if (!editor) return;
+      window._SYSTEM_ALLOW_INJECT = true;
+      editor.setValue('');
+      window._SYSTEM_ALLOW_INJECT = false;
+      editor.focus();
+    }
+
+    function switchTab(tab) {
+      ['input', 'output', 'judge'].forEach(t => {
+        document.getElementById(`tab-btn-${t}`).classList.remove('active');
+        document.getElementById(`tab-${t}`).classList.remove('active');
+      });
+      document.getElementById(`tab-btn-${tab}`).classList.add('active');
+      document.getElementById(`tab-${tab}`).classList.add('active');
+    }
+
+    function openPkDialog() { document.getElementById('pk-modal').style.display = 'flex'; setPkMessage(''); }
+    function closePkDialog() { document.getElementById('pk-modal').style.display = 'none'; }
+    function closeRankModal() { document.getElementById('pk-rank-overlay').style.display = 'none'; if (pkRoomCode) { pkRankDismissedRoom = pkRoomCode; } }
+
+    function selectPkMode(mode) {
+      pkMode = mode;
+      document.getElementById('pk-mode-duel').classList.toggle('active', mode === 'duel');
+      document.getElementById('pk-mode-rank').classList.toggle('active', mode === 'rank');
+      document.getElementById('pk-rank-setting').style.display = mode === 'rank' ? 'flex' : 'none';
+    }
+
+    function setPkMessage(msg, isError = true) {
+      const msgEl = document.getElementById('pk-msg');
+      msgEl.style.color = isError ? '#f85149' : '#3fb950';
+      msgEl.textContent = msg || '';
+    }
+
+    function formatElapsed(sec) {
+      const val = Number(sec || 0);
+      const s = Math.max(0, val);
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(Math.floor(s % 60)).padStart(2, '0');
+      return `${hh}.${mm}.${ss}`;
+    }
+
+    function stopPkLiveTimer() { if (pkLiveTimerTick) { clearInterval(pkLiveTimerTick); pkLiveTimerTick = null; } pkLiveStartedAtMs = null; }
+    function startPkLiveTimer(startedAt) {
+      const startedAtMs = Number(startedAt || 0) * 1000;
+      if (!startedAtMs) return;
+      pkLiveStartedAtMs = startedAtMs;
+      if (pkLiveTimerTick) return;
+      const tick = () => {
+        if (!pkLiveStartedAtMs) return;
+        const elapsedSec = Math.max(0, (Date.now() - pkLiveStartedAtMs) / 1000);
+        document.getElementById('pk-timer-live').textContent = formatElapsed(elapsedSec);
+      };
+      tick();
+      pkLiveTimerTick = setInterval(tick, 250);
+    }
+
+    function showPkToast(title, body) {
+      const wrap = document.getElementById('pk-toast-wrap');
+      const node = document.createElement('div');
+      node.className = 'pk-toast';
+      node.innerHTML = `<div class="pk-toast-title">${title}</div><div class="pk-toast-body">${body}</div>`;
+      wrap.appendChild(node);
+      setTimeout(() => node.remove(), 4500);
+    }
+
+    function showRankModal(ranking, title = '当前实时排名') {
+      const overlay = document.getElementById('pk-rank-overlay');
+      document.getElementById('pk-rank-head').textContent = title;
+      const tbody = document.querySelector('#pk-rank-table tbody');
+      tbody.innerHTML = '';
+      (ranking || []).forEach(r => {
+        const tr = document.createElement('tr');
+        const name = r.display_name || r.username || '未知选手';
+        const seed = encodeURIComponent(name);
+        const fallback = `https://api.dicebear.com/7.x/identicon/svg?seed=${seed}`;
+        const avatar = r.avatar_url || fallback;
+        const total = r.total_probs || 1;
+        const ac = r.ac_count || 0;
+        let statusText = r.status;
+        if (ac > 0) {
+          statusText = `✅ AC (${ac}/${total})`;
+          if (ac === total) statusText = `🏆 已完赛 (${ac}/${total})`;
+        }
+        tr.innerHTML = `
+            <td>${r.rank}</td>
+            <td>
+              <div class="pk-rank-user">
+                <img class="pk-rank-avatar" src="${avatar}" alt="avatar" onerror="this.onerror=null;this.src='${fallback}'">
+                <span>${name}</span>
+              </div>
+            </td>
+            <td style="font-weight:bold; color: ${ac === total ? '#3fb950' : (ac > 0 ? '#58a6ff' : 'inherit')}">${statusText}</td>
+            <td>${r.ac_elapsed == null ? '--' : r.ac_elapsed}</td>
+            <td>${r.submit_count}</td>
+          `;
+        tbody.appendChild(tr);
+      });
+      overlay.style.display = 'flex';
+    }
+
+    let localCurrentIdx = 0;
+    let roomPids = [];
+    let hasInitializedNav = false;
+
+    function changePkProblem(direction) {
+      const newIdx = localCurrentIdx + direction;
+      if (newIdx < 0 || newIdx >= roomPids.length) return;
+      localCurrentIdx = newIdx;
+      loadProblemContent(roomPids[localCurrentIdx]);
+      updateNavUI();
+    }
+
+    async function loadProblemContent(targetPid) {
+      const res = await fetch(`/api/problem/${targetPid}`);
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('prob-title').innerText = `${data.pid}: ${data.title}`;
+        document.getElementById('prob-meta').innerText = `时间限制: ${data.time_limit}ms | 内存限制: ${data.memory_limit}MB`;
+        document.getElementById('prob-content').innerHTML = marked.parse(data.markdown);
+        if (window.MathJax) MathJax.typesetPromise();
+        enhanceSamples();
+      }
+    }
+
+    function updateNavUI() {
+      document.getElementById('pk-problem-step').textContent = `${localCurrentIdx + 1} / ${roomPids.length}`;
+      document.getElementById('btn-pk-prev').disabled = (localCurrentIdx === 0);
+      document.getElementById('btn-pk-next').disabled = (localCurrentIdx === roomPids.length - 1);
+    }
+
+    function playPkStartCountdown() {
+      if (pkCountdownRunning || pkCountdownDone) return Promise.resolve();
+      pkCountdownRunning = true;
+      const overlay = document.getElementById('pk-start-overlay'), number = document.getElementById('pk-start-number');
+      const steps = ['3', '2', '1', '开始!'];
+      overlay.style.display = 'flex';
+      return new Promise((resolve) => {
+        let idx = 0;
+        const next = () => {
+          if (idx >= steps.length) {
+            overlay.style.display = 'none'; pkCountdownDone = true; pkCountdownRunning = false; resolve(); return;
+          }
+          number.classList.remove('show'); void number.offsetWidth;
+          number.textContent = steps[idx]; number.classList.add('show');
+          idx += 1; setTimeout(next, idx < steps.length ? 800 : 650);
+        };
+        next();
+      });
+    }
+
+    // ==========================================
+    // 🛡️ 终极防作弊模块 (纯净内容监听法，不破坏底层)
+    // ==========================================
+
+
+// ==========================================
+// 🛡️ 终极防作弊模块 - 修正稳定版
+// ==========================================
+(function() {
+    // --- 1. 变量私有化：所有关键变量移入闭包，控制台输入这些变量名将直接报错 ReferenceError ---
+    let pkAntiCheatBound = false;
+    let lastValidText = "";
+    let editorSafeTimer = null;
+    let originalGetModels = null; // 用于存储原始的 getModels 方法
+    
+    // 唯一允许外部访问的后门开关
+    window._SYSTEM_ALLOW_INJECT = false;
+
+    function blockEvent(e) {
+      if (!pkAntiCheatBound) return;
+      e.preventDefault(); e.stopPropagation(); return false;
+    }
+
+    function blockKeydown(e) {
+      if (!pkAntiCheatBound) return;
+      const key = e.key.toLowerCase();
+      const ctrlCmd = e.ctrlKey || e.metaKey;
+      if ((ctrlCmd && (key === 'v' || key === 'c' || key === 'x' || key === 'a')) ||
+        (e.shiftKey && key === 'insert') || key === 'f12') {
+        e.preventDefault(); e.stopPropagation(); return false;
+      }
+    }
+
+    let originalExecCommand = document.execCommand;
+    function blockExecCommand(command, ...args) {
+      if (pkAntiCheatBound && (command === 'copy' || command === 'cut' || command === 'paste')) return false;
+      return originalExecCommand.call(document, command, ...args);
+    }
+
+    function enforceTrustedEvents(e) {
+      if (!pkAntiCheatBound) return;
+      if (!e.isTrusted) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      }
+    }
+
+    // 将函数挂载到 window，以便外部调用
+    window.enforcePkAntiCheat = function(enable, editorInstance) {
+      if (!editorInstance) return;
+
+      if (enable) {
+        if (!pkAntiCheatBound) {
+          pkAntiCheatBound = true;
+          
+          // --- 2. API 拦截锁：封死通过 monaco.editor.getModels() 寻找模型的方法 ---
+          // 攻击者通常使用 window.monaco.editor.getModels()[0] 来获取模型
+          if (window.monaco && window.monaco.editor) {
+              originalGetModels = window.monaco.editor.getModels;
+              // 重写该方法，使其在 PK 期间返回空数组，让攻击者拿到 undefined 并报错
+              window.monaco.editor.getModels = function() {
+                  console.error("🔒 访问受限：该操作在比赛期间被禁止。");
+                  return []; 
+              };
+          }
+
+          document.execCommand = blockExecCommand;
+
+          ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'drop'].forEach(evt =>
+            document.addEventListener(evt, blockEvent, true)
+          );
+          document.addEventListener('keydown', blockKeydown, true);
+
+          window.addEventListener('input', enforceTrustedEvents, true);
+          window.addEventListener('change', enforceTrustedEvents, true);
+
+          if (!document.getElementById('pk-anti-cheat-style')) {
+            const style = document.createElement('style');
+            style.id = 'pk-anti-cheat-style';
+            style.textContent = `.monaco-editor .view-lines { user-select: none !important; -webkit-user-select: none !important; }`;
+            document.head.appendChild(style);
+          }
+        }
+
+        // 恢复正常编辑选项
+        editorInstance.updateOptions({ contextmenu: false, quickSuggestions: false, snippetSuggestions: 'none' });
+
+        if (!editorInstance._pasteBlocked) {
+          editorInstance.onWillPaste(e => { if (pkAntiCheatBound) e.preventDefault(); });
+          editorInstance._pasteBlocked = true;
+        }
+
+        lastValidText = editorInstance.getValue();
+
+        // 核心防作弊监听：只要内容大幅变动（无论怎么注入的），统一回滚
+        if (!editorInstance._contentMonitorBound) {
+          editorInstance.onDidChangeModelContent((e) => {
+            if (!pkAntiCheatBound || window._SYSTEM_ALLOW_INJECT) {
+              lastValidText = editorInstance.getValue();
+              return;
+            }
+
+            let isCheatDetected = false;
+            for (const change of e.changes) {
+              const actualCharLength = change.text ? change.text.replace(/\s/g, '').length : 0;
+              if (actualCharLength > 50) {
+                isCheatDetected = true;
+                break;
+              }
+            }
+
+            if (isCheatDetected) {
+              console.error("🔒 防作弊系统：已拦截非法的大段代码写入！");
+              const savedPos = editorInstance.getPosition();
+              
+              clearTimeout(editorSafeTimer);
+              editorSafeTimer = setTimeout(() => {
+                window._SYSTEM_ALLOW_INJECT = true;
+                editorInstance.setValue(lastValidText);
+                if (savedPos) {
+                  editorInstance.setPosition(savedPos);
+                }
+                window._SYSTEM_ALLOW_INJECT = false;
+              }, 10);
+            } else {
+              lastValidText = editorInstance.getValue();
+            }
+          });
+          editorInstance._contentMonitorBound = true;
+        }
+
+      } else {
+        if (pkAntiCheatBound) {
+          pkAntiCheatBound = false;
+          window._SYSTEM_ALLOW_INJECT = true;
+
+          // 恢复原始的 getModels 方法
+          if (originalGetModels) {
+              window.monaco.editor.getModels = originalGetModels;
+          }
+
+          document.execCommand = originalExecCommand;
+          ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'drop'].forEach(evt =>
+            document.removeEventListener(evt, blockEvent, true)
+          );
+          document.removeEventListener('keydown', blockKeydown, true);
+
+          window.removeEventListener('input', enforceTrustedEvents, true);
+          window.removeEventListener('change', enforceTrustedEvents, true);
+
+          document.getElementById('pk-anti-cheat-style')?.remove();
+          editorInstance.updateOptions({ contextmenu: true, quickSuggestions: true, snippetSuggestions: 'inline' });
+        }
+      }
+    };
+})();
+// ==========================================
+
+
+
+
+
+
+
+
+
+
+    async function createPkRoom() {
+      try {
+        const payload = { pid: pid, mode: pkMode, max_players: Number(document.getElementById('pk-max-players').value || 4), lang_limit: pkLangLimit };
+        const res = await fetch('/api/pk/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!data.success) { setPkMessage(data.error || '创建房间失败'); return; }
+        pkRoomCode = data.room_code; pkLastEventId = 0;
+        document.getElementById('pk-room').style.display = 'block';
+        document.getElementById('pk-room-code').textContent = pkRoomCode;
+        document.getElementById('pk-indicator').style.display = 'inline-block';
+        setPkMessage('房间创建成功，等待开赛。', false); startPkPolling();
+      } catch (e) { setPkMessage('创建房间失败: ' + e); }
+    }
+
+    async function joinPkRoom() {
+      const code = document.getElementById('pk-join-input').value.trim();
+      if (!code) { setPkMessage('请输入邀请码'); return; }
+      try {
+        const res = await fetch('/api/pk/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room_code: code }) });
+        const data = await res.json();
+        if (!data.success) { setPkMessage(data.error || '加入失败'); return; }
+        pkRoomCode = data.room_code; pkLastEventId = 0;
+        document.getElementById('pk-room').style.display = 'block';
+        document.getElementById('pk-room-code').textContent = pkRoomCode;
+        document.getElementById('pk-indicator').style.display = 'inline-block';
+        setPkMessage('加入房间成功。', false); startPkPolling();
+      } catch (e) { setPkMessage('加入房间失败: ' + e); }
+    }
+
+    function renderPkRoom(room) {
+      if (!room) return;
+
+      if (room.pids && room.pids.length > 0) {
+        roomPids = room.pids;
+        if (!hasInitializedNav) {
+          const idx = roomPids.indexOf(pid);
+          if (idx !== -1) localCurrentIdx = idx;
+          hasInitializedNav = true;
+        }
+        if (roomPids.length > 1) {
+          document.getElementById('pk-nav-controls').style.display = 'flex';
+          updateNavUI();
+        } else {
+          document.getElementById('pk-nav-controls').style.display = 'none';
+        }
+      }
+
+      const langSelect = document.getElementById('language');
+      if (room.status === 'ongoing') {
+        if (room.lang_limit && room.lang_limit !== 'any') {
+          if (langSelect.value !== room.lang_limit) {
+            langSelect.value = room.lang_limit;
+            updateMonacoLang();
+          }
+          langSelect.disabled = true;
+        } else {
+          langSelect.disabled = false;
+        }
+      } else {
+        langSelect.disabled = false;
+      }
+
+
+
+      pkRoomStatus = room.status || 'waiting';
+      const stateText = room.status === 'waiting' ? '等待开赛' : (room.status === 'ongoing' ? '进行中' : '已结束');
+      document.getElementById('pk-room-status').textContent = `状态: ${stateText} | 模式: ${room.mode === 'duel' ? '双人对战' : '多人排位'} | ${room.player_count}/${room.max_players}`;
+      const elapsedText = formatElapsed(room.elapsed_time || 0);
+      document.getElementById('pk-room-timer').textContent = `赛时: ${elapsedText}`;
+
+      const isOngoing = room.status === 'ongoing';
+      document.getElementById('pk-indicator').style.display = isOngoing ? 'inline-block' : 'none';
+
+      const canShowLiveTimer = room.status === 'ongoing' && pkCountdownDone;
+      document.getElementById('pk-timer-live').style.display = canShowLiveTimer ? 'inline-block' : 'none';
+      if (canShowLiveTimer && room.started_at) {
+        startPkLiveTimer(room.started_at);
+      } else {
+        stopPkLiveTimer();
+        document.getElementById('pk-timer-live').textContent = '00.00.00';
+      }
+
+      document.getElementById('pk-room').style.display = room.status === 'ongoing' ? 'none' : 'block';
+
+      const list = document.getElementById('pk-players');
+      list.innerHTML = '';
+      const totalProbs = room.pids ? room.pids.length : 1;
+
+      (room.players || []).forEach(p => {
+        const role = p.username === currentUsername ? '（你）' : '';
+        const acCount = p.ac_problems ? p.ac_problems.length : 0;
+        const progress = totalProbs > 1 ? ` (${acCount}/${totalProbs})` : (acCount > 0 ? ' (已AC)' : '');
+        const acTime = p.last_ac_elapsed == null ? '' : ` | 最后AC: ${p.last_ac_elapsed}s`;
+        const row = document.createElement('div');
+        row.className = 'pk-player-item';
+        row.textContent = `${p.username}${role} - ${p.status || 'pending'}${progress}${acTime}`;
+        list.appendChild(row);
+      });
+
+      pkMatchActive = room.status === 'ongoing' && pkCountdownDone;
+      
+      // 控制防作弊开关
+      if (pkMatchActive) {
+        enforcePkAntiCheat(true, editor);
+      } else {
+        enforcePkAntiCheat(false, editor);
+      }
+
+      if (room.status === 'ongoing' && !pkCountdownDone && !pkCountdownRunning) {
+        playPkStartCountdown().then(() => { fetchPkState(); });
+      }
+
+      // if (room.status === 'finished' && room.ranking && room.ranking.length && pkFinalRankShownRoom !== room.room_code) {
+      //   showRankModal(room.ranking, '🏆 对战结束：最终排名');
+      //   pkFinalRankShownRoom = room.room_code;
+      // }
+
+    }
+
+    
+
+// ==========================================
+// ⚡️ 统一事件处理器：无论谁触发，逻辑完全一致
+// ==========================================
+function processSingleEvent(ev) {
+  if (!ev || !ev.id) return;
+
+  // 1. 防止重复处理：如果该事件 ID 已经处理过，直接跳过
+  if (ev.id <= pkLastEventId) return;
+  
+  // 2. 立即更新最后处理 ID，确保不会被重复触发
+  pkLastEventId = ev.id;
+
+  const isFinished = (pkRoomStatus === 'finished');
+
+  // --- 处理 AC 播报 ---
+  if (ev.type === 'ac') {
+    if (isFinished) return; // 结束之后不再弹实时排名
+    try {
+      showPkToast('比赛播报', ev.message);
+      if (ev.payload && ev.payload.ranking) {
+        showRankModal(ev.payload.ranking, '实时排名更新');
+      }
+    } catch (err) { console.error("AC播报出错:", err); }
+  }
+
+  // --- 处理 赛点/领先 播报 ---
+  if (ev.type === 'duel_lead') {
+    if (isFinished) return;
+    try {
+      showPkToast('🏆 赛点播报', ev.message);
+      if (ev.payload && ev.payload.ranking) {
+        showRankModal(ev.payload.ranking, '实时排名更新');
+      }
+    } catch (err) { console.error("赛点播报出错:", err); }
+  }
+
+  // --- 处理 结束 播报 ---
+  if (ev.type === 'finished') {
+    try {
+      pkRoomStatus = 'finished'; // 立即封锁实时播报
+      if (pkFinishedNotifiedRoom !== pkRoomCode) { 
+        showPkToast('🏁 对战结束', ev.message || '比赛已结束'); 
+        pkFinishedNotifiedRoom = pkRoomCode; 
+      }
+      if (ev.payload && ev.payload.ranking && pkFinalRankShownRoom !== pkRoomCode) { 
+        showRankModal(ev.payload.ranking, '🏆 最终排名'); 
+        pkFinalRankShownRoom = pkRoomCode; 
+      }
+    } catch (err) { console.error("结束播报出错:", err); }
+  }
+}
+
+// 轮询时调用的批量处理函数
+function consumePkEvents(events) {
+  if (!events || events.length === 0) return;
+  // 确保按 ID 从小到大顺序处理
+  const sortedEvents = [...events].sort((a, b) => a.id - b.id);
+  sortedEvents.forEach(ev => processSingleEvent(ev));
+}
+
+
+
+
+
+
+
+
+
+
+    async function fetchPkState() {
+      if (!pkRoomCode) return;
+      try {
+        const res = await fetch(`/api/pk/state/${pkRoomCode}?last_event_id=${pkLastEventId}`);
+        const data = await res.json();
+        if (!data.success) {
+          setPkMessage(data.error || '房间状态获取失败');
+          if ((data.error || '').includes('需要登录') || (data.error || '').includes('不在该房间')) leavePkLocal();
+          return;
+        }
+        document.getElementById('pk-room').style.display = 'block';
+        
+        consumePkEvents(data.events || []);
+        renderPkRoom(data.room);
+      } catch (e) { setPkMessage('获取PK状态失败: ' + e); }
+    }
+
+    function startPkPolling() {
+      if (pkPolling) clearInterval(pkPolling);
+      fetchPkState(); pkPolling = setInterval(fetchPkState, 800);
+    }
+
+    function leavePkLocal() {
+      pkRoomCode = null; pkMatchActive = false; pkLastEventId = 0;
+      pkRankDismissedRoom = null; pkFinishedNotifiedRoom = null; pkFinalRankShownRoom = null;
+      pkRedirectToRoomDone = false; pkCountdownRunning = false; pkCountdownDone = true;
+      hasInitializedNav = false;
+      document.getElementById('language').disabled = false;
+      setPkLangLimit('any');
+
+      if (pkPolling) { clearInterval(pkPolling); pkPolling = null; }
+      stopPkLiveTimer();
+      document.getElementById('pk-start-overlay').style.display = 'none';
+      document.getElementById('pk-room').style.display = 'none';
+      document.getElementById('pk-indicator').style.display = 'none';
+      document.getElementById('pk-timer-live').style.display = 'none';
+      document.getElementById('pk-room-code').textContent = '-';
+      document.getElementById('pk-room-status').textContent = '状态: 未开始';
+      document.getElementById('pk-room-timer').textContent = '赛时: 00.00.00';
+      document.getElementById('pk-players').innerHTML = '';
+      document.getElementById('pk-nav-controls').style.display = 'none';
+      closeRankModal();
+      
+      enforcePkAntiCheat(false, editor);
+      
+      setPkMessage('已退出本地 PK 状态。', false);
+    }
+
+    async function copyPkCode() {
+      const code = document.getElementById('pk-room-code').textContent;
+      if (!code || code === '-') { setPkMessage('当前没有可复制的邀请码'); return; }
+      try { await navigator.clipboard.writeText(code); setPkMessage('邀请码已复制。', false); } catch (e) { setPkMessage('复制失败，请手动复制。'); }
+    }
+
+    async function runLocal() {
+      switchTab('output');
+      const out = document.getElementById('stdout'); out.value = ">>> Compiling and Running... Please wait.\n";
+      try {
+        const res = await fetch('/run', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang: document.getElementById('language').value, code: editor.getValue(), input: document.getElementById('stdin').value })
+        });
+        out.value = (await res.json()).output;
+      } catch (e) { out.value = "Error: " + e; }
+    }
+
+  // ==========================================
+  // 🛡️ 网络传输安全配置
+  // ==========================================
+  const SECURE_KEY = "Your_Super_Secret_Key_123456"; // ⚠️ 请修改此密钥，且必须与后端一致
+
+
+
+
+  function encryptPayload(data) {
+      const jsonStr = JSON.stringify(data);
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+
+      // 1. 使用 Base64 编码 (防止特殊字符导致 JSON 损坏)
+      const payload = btoa(unescape(encodeURIComponent(jsonStr)));
+
+      // 2. 计算强签名 (这是防御核心！)
+      // 签名 = HMAC_SHA256(Base64数据 + 时间戳 + 密钥)
+      const signMessage = payload + timestamp + SECURE_KEY;
+      const signature = CryptoJS.HmacSHA256(signMessage, SECURE_KEY).toString();
+
+      return {
+        payload: payload,
+        ts: timestamp,
+        sign: signature
+      };
+    }
+
+
+
+    async function submitCode() {
+      
+
+
+      switchTab('judge');
+      const btn = document.getElementById('btn-submit'), status = document.getElementById('judge-status'), details = document.getElementById('judge-details');
+      btn.innerText = "☁️ 评测中..."; btn.disabled = true; status.innerText = "";
+      details.innerHTML = '<div style="text-align:center; color:var(--header-text);">评测中，请稍候...</div>';
+
+      try {
+        const isPk = !!pkRoomCode;
+        if (isPk && !pkMatchActive) {
+          const tip = pkCountdownRunning || !pkCountdownDone ? 'PK 开场倒计时进行中，请等待“开始”后再提交。' : '比赛尚未开始或已结束，当前不能提交。';
+          details.innerHTML = `<div style="color:#f85149;">${tip}</div>`; return;
+        }
+
+        const apiUrl = isPk ? '/api/pk/submit' : '/api/submit';
+        const currentPid = roomPids.length > 0 ? roomPids[localCurrentIdx] : pid;
+
+        // 原始数据
+        const rawPayload = isPk ? { room_code: pkRoomCode, lang: document.getElementById('language').value, code: editor.getValue(), pid: currentPid }
+          : { pid: currentPid, lang: document.getElementById('language').value, code: editor.getValue() };
+
+        // 🛡️ 执行加密和签名
+        const secureData = encryptPayload(rawPayload);
+
+        // 发送加密后的数据
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(secureData)
+        });
+
+        const rawData = await res.json();
+
+        
+        // ==========================================
+        // ⚡️ 修改点 1：使用统一的单事件处理器
+        // ==========================================
+        if (isPk && rawData.event) {
+          // 直接调用单事件处理函数，它内部会自动更新 pkLastEventId
+          // 这样在下面的 fetchPkState() 时，后端就不会再次发送这个已经处理过的事件
+          processSingleEvent(rawData.event);
+        }
+
+
+        // 如果后端返回签名错误或超时
+        if (rawData.success === false && (rawData.error === 'Invalid Signature' || rawData.error === 'Request Expired')) {
+          details.innerHTML = `<div style="color:#f85149;">安全校验失败: ${rawData.error}</div>`;
+          return;
+        }
+
+        const data = isPk ? (rawData.result || rawData) : rawData;
+        if (isPk && rawData.success === false) { details.innerHTML = `<div style="color:#f85149;">PK提交失败: ${rawData.error || '未知错误'}</div>`; return; }
+
+
+        // if (isPk) { await fetchPkState(); }
+        // ==========================================
+    // ⚡️ 修改点 2：确保同步状态
+    // ==========================================
+    if (isPk) { 
+      // 这里的 fetchPkState 会携带最新的 pkLastEventId (已被 processSingleEvent 更新)
+      // 它将同步房间内其他人的最新状态（如：对方也 AC 了）
+      await fetchPkState(); 
+    }
+
+
+
+        let cardClass = "", headerText = "", icon = "", statsText = `运行时间: ${data.runtime || 0}ms &nbsp;&nbsp; 内存: 0KB`;
+
+        if (data.status === "AC") { cardClass = "card-ac"; icon = "✓"; headerText = "Accepted - 通过"; }
+        else if (data.status === "WA") { cardClass = "card-wa"; icon = "✕"; headerText = `Wrong Answer - 答案错误 (Case ${data.fail_case})`; }
+        else if (data.status === "TLE") {
+          cardClass = "card-warn"; icon = "⌛"; headerText = `Time Limit Exceeded - 超时 (Case ${data.fail_case})`;
+          var tleDetail = `<div class="diff-section"><div class="diff-box"><span class="diff-label">导致超时的输入 (INPUT)</span><div class="diff-content">${data.input || '无输入数据'}</div></div></div>`;
+        }
+        else if (data.status === "RE") { cardClass = "card-warn"; icon = "⚠"; headerText = `Runtime Error - 运行错误 (Case ${data.fail_case})`; }
+        else if (data.status === "CE") { cardClass = "card-ce"; icon = "✕"; headerText = "Compile Error - 编译错误"; statsText = ""; }
+        else { cardClass = "card-ce"; icon = "!"; headerText = "System Error - 系统错误"; }
+
+        let html = `<div class="res-card ${cardClass}"><div class="res-card-header">${icon} ${headerText}</div><div class="res-card-line"></div><div class="res-card-stats">${statsText}</div>`;
+
+        if (data.status === "WA") {
+          html += `<div class="diff-section"><div class="diff-box"><span class="diff-label">INPUT</span><div class="diff-content">${data.input || ''}</div></div><div class="diff-box"><span class="diff-label">EXPECTED</span><div class="diff-content">${data.expected || ''}</div></div><div class="diff-box"><span class="diff-label">ACTUAL</span><div class="diff-content">${data.actual || ''}</div></div></div>`;
+        } else if (data.status === "TLE") { html += tleDetail; }
+        else if (data.status === "RE" || data.status === "CE") { html += `<div class="diff-section"><div class="diff-box"><span class="diff-label">DETAIL</span><div class="diff-content">${data.error || data.message || 'No detail available'}</div></div></div>`; }
+        html += `</div>`; details.innerHTML = html;
+
+      } catch (e) { details.innerHTML = `<div style="color:#f85149;">网络请求失败: ${e}</div>`; } finally { btn.innerText = "☁️ 提交评测 (Submit)"; btn.disabled = false; }
+    }
+
+
+
+
+    async function openSnapPreview() { const overlay = document.getElementById('snap-overlay'), codeBlock = document.getElementById('snap-code-block'); const selection = editor.getSelection(); let codeToCapture = editor.getModel().getValueInRange(selection); if (!codeToCapture || codeToCapture.trim() === '') codeToCapture = editor.getValue(); codeBlock.className = `language-${document.getElementById('language').value}`; codeBlock.textContent = codeToCapture; delete codeBlock.dataset.highlighted; hljs.highlightElement(codeBlock); overlay.style.display = 'block'; overlay.scrollTop = 0; }
+    function closeSnapPreview() { document.getElementById('snap-overlay').style.display = 'none'; }
+    async function generateCanvas() { const overlay = document.getElementById('snap-overlay'), container = document.getElementById('snap-container'); overlay.scrollTop = 0; const origPos = overlay.style.position, origOverflow = overlay.style.overflow; overlay.style.position = 'absolute'; overlay.style.overflow = 'visible'; await new Promise(r => setTimeout(r, 100)); const canvas = await html2canvas(container, { backgroundColor: null, scale: 2, useCORS: true, logging: false }); overlay.style.position = origPos; overlay.style.overflow = origOverflow; return canvas; }
+    async function copySnapImage() { const btn = event.target, orig = btn.innerText; btn.innerText = '⏳...'; try { const canvas = await generateCanvas(); canvas.toBlob(async b => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": b })]); btn.innerText = '✅ 成功'; } catch (e) { btn.innerText = '❌ 失败'; } setTimeout(() => btn.innerText = orig, 2000); }); } catch (e) { btn.innerText = orig; } }
+    async function downloadSnapPNG() { const btn = event.target, orig = btn.innerText; btn.innerText = '⏳...'; try { const canvas = await generateCanvas(), uri = canvas.toDataURL("image/png"), link = document.createElement("a"); link.download = `Code_${new Date().getTime()}.png`; link.href = uri; link.click(); btn.innerText = '✅ 成功'; setTimeout(() => btn.innerText = orig, 2000); } catch (e) { btn.innerText = orig; } }
+
+    async function copySampleText(btn) {
+      const contentDiv = btn.closest('.sample-box').querySelector('.sample-content');
+      const text = contentDiv.innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        const oldText = btn.innerText; btn.innerText = "✅ 已复制"; btn.style.borderColor = "#3fb950"; btn.style.color = "#3fb950";
+        setTimeout(() => { btn.innerText = oldText; btn.style.borderColor = ""; btn.style.color = ""; }, 2000);
+      } catch (err) { alert("复制失败"); }
+    }
+
+    function enhanceSamples() {
+      const content = document.getElementById('prob-content');
+      const strongs = content.querySelectorAll('strong');
+      strongs.forEach(strong => {
+        const text = strong.innerText.trim();
+        if (text === "输入" || text === "输出") {
+          const parent = strong.parentElement; let codeBlock = null; let next = parent.nextElementSibling;
+          while (next) {
+            if (next.tagName === 'PRE' || next.tagName === 'CODE') { codeBlock = next; break; }
+            if (next.tagName === 'P' && next.querySelector('strong')) break;
+            next = next.nextElementSibling;
+          }
+          if (codeBlock) {
+            const rawText = codeBlock.innerText.trim();
+            const label = text === "输入" ? "SAMPLE INPUT" : "SAMPLE OUTPUT";
+            const wrapper = document.createElement('div'); wrapper.className = 'sample-box';
+            wrapper.innerHTML = `<div class="sample-header"><span>${label}</span><button class="btn-copy-sample" onclick="copySampleText(this)">复制</button></div><div class="sample-content">${rawText}</div>`;
+            parent.replaceWith(wrapper); codeBlock.remove();
+          }
+        }
+      });
+    }
+
+  </script>
+</body>
+
+
+
+
+
+
+
+
+
+</html>

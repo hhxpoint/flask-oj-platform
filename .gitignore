@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.pyc
+.venv/
+instance/
+pro/instance/
+pro/web/avatars/
+pro/web/community/
+pro/web/music/
+*.log
+.DS_Store
+.env

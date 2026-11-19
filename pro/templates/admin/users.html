@@ -1,0 +1,397 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<style>
+/* Premium Modern Dark Theme */
+:root {
+    --surface: #161b22;
+    --surface-hover: #21262d;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-muted: #8b949e;
+    --primary: #58a6ff;
+    --danger: #f85149;
+    --success: #2ea043;
+    --warning: #d29922;
+    --primary-glow: rgba(88, 166, 255, 0.3);
+}
+
+.admin-container { animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.header h2 { font-weight: 600; font-size: 24px; margin: 0; background: linear-gradient(90deg, #ffffff, #8b949e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.data-table { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 16px 24px; text-align: left; }
+th { font-size: 13px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); letter-spacing: 0.5px; }
+td { border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; transition: background 0.2s; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface-hover); }
+
+.badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+.badge-admin { background: rgba(248,81,73,0.1); color: var(--danger); border: 1px solid rgba(248,81,73,0.3); }
+.badge-user { background: rgba(88,166,255,0.1); color: var(--primary); border: 1px solid rgba(88,166,255,0.3); }
+
+.btn { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.btn:hover { background: var(--surface-hover); color: #fff; border-color: #8b949e; }
+.btn-primary { background: var(--primary); color: #0d1117; border: none; font-weight: 600; }
+.btn-primary:hover { background: #79c0ff; color: #0d1117; box-shadow: 0 0 12px var(--primary-glow); }
+.btn-danger { border-color: rgba(248,81,73,0.4); color: var(--danger); background: transparent; }
+.btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); box-shadow: 0 0 12px rgba(248,81,73,0.4); }
+
+/* Advanced Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 1000; opacity: 0; transition: opacity 0.3s ease; }
+.modal-overlay.show { display: flex; opacity: 1; }
+.modal-content { background: #0d1117; border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 24px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1) inset; transform: scale(0.95) translateY(10px); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
+.modal-overlay.show .modal-content { transform: scale(1) translateY(0); }
+
+.modal-cover { height: 110px; background: linear-gradient(135deg, rgba(88,166,255,0.15) 0%, rgba(22,27,34,1) 100%); border-bottom: 1px solid var(--border); position: relative; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,0.3); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); transition: all 0.2s; font-size: 16px; border: 1px solid transparent; }
+.modal-close:hover { color: #fff; background: var(--surface-hover); border-color: var(--border); }
+
+/* Avatar Editor */
+.avatar-section { position: absolute; left: 32px; bottom: -40px; display: flex; align-items: flex-end; gap: 16px; width: calc(100% - 64px); }
+.avatar-wrapper { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #0d1117; background: var(--surface); box-shadow: 0 4px 12px rgba(0,0,0,0.5); cursor: pointer; overflow: hidden; position: relative; flex-shrink: 0; }
+.avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+.avatar-wrapper .overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; font-size: 24px; color: #fff; }
+.avatar-wrapper:hover img { filter: brightness(0.6) blur(2px); }
+.avatar-wrapper:hover .overlay { opacity: 1; }
+
+.user-header-info { padding-bottom: 4px; }
+.user-header-info h3 { margin: 0; font-size: 20px; font-weight: 600; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+.user-header-info .sub-role { font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+.modal-body { padding: 60px 32px 32px; }
+
+.modal-nav { display: flex; gap: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+.modal-nav-item { color: var(--text-muted); font-weight: 500; padding-bottom: 12px; cursor: pointer; position: relative; transition: color 0.2s; font-size: 14px; }
+.modal-nav-item:hover { color: var(--text); }
+.modal-nav-item.active { color: var(--text); }
+.modal-nav-item.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--primary); border-radius: 2px 2px 0 0; box-shadow: 0 -2px 8px var(--primary-glow); }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 13px; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
+.form-control { width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 10px 14px; font-size: 14px; transition: all 0.2s; }
+.form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(88,166,255,0.1); }
+.form-control:disabled { opacity: 0.6; cursor: not-allowed; background: rgba(255,255,255,0.02); }
+
+.avatar-input-box { display: none; margin-bottom: 24px; animation: slideDown 0.3s ease; padding: 16px; background: rgba(88, 166, 255, 0.05); border: 1px dashed var(--primary); border-radius: 8px; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+.activity-list { max-height: 280px; overflow-y: auto; padding-right: 8px; }
+.activity-list::-webkit-scrollbar { width: 6px; }
+.activity-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+.activity-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; background: var(--surface); transition: transform 0.2s, border-color 0.2s; }
+.activity-item:hover { transform: translateY(-2px); border-color: #8b949e; }
+.activity-title { font-weight: 600; color: var(--text); font-size: 14px; margin-bottom: 4px; }
+.activity-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+.lang-tag { background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 2px 6px; border-radius: 4px; color: var(--text-muted); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+</style>
+
+<div class="admin-container">
+    <div class="header">
+        <h2>用户资源管理中心</h2>
+    </div>
+
+    <div class="data-table">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 80px;">UID</th>
+                    <th>用户信息</th>
+                    <th style="width: 140px;">权限级别</th>
+                    <th style="width: 160px;">注册时间</th>
+                    <th style="width: 180px;">操作面板</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users_pagination.items %}
+                <tr>
+                    <td style="color: var(--text-muted); font-family: monospace; font-size: 13px;">{{ user.id[:6] }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <img src="{{ user.get_avatar }}" alt="avatar" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); object-fit: cover;">
+                            <div>
+                                <div style="font-weight: 600; color: #fff; font-size: 15px;">{{ user.username }}</div>
+                                <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                                    {{ user.display_name if user.display_name else '<span style="opacity:0.5;font-style:italic;">未设置昵称</span>'|safe }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge {{ 'badge-admin' if user.role == 'admin' else 'badge-user' }}">
+                            {{ '最高管理员' if user.role == 'admin' else '普通用户' }}
+                        </span>
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 13px;">{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <button class="btn" onclick="openModal('{{ user.id }}')" style="margin-right: 8px;">
+                            <span style="opacity: 0.8; margin-right: 4px;">⚙️</span> 管理
+                        </button>
+                        {% if user.id != g.user.id %}
+                        <button class="btn btn-danger" onclick="deleteUser('{{ user.id }}', '{{ user.username }}')">
+                            删除
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div style="margin-top: 24px; padding-bottom: 40px; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 14px;">
+        <div>系统共计 {{ users_pagination.total }} 名成员 • 第 {{ users_pagination.page }} / {{ users_pagination.pages }} 页</div>
+        <div style="display: flex; gap: 8px;">
+            {% if users_pagination.has_prev %}
+            <a href="{{ url_for('admin.users', page=users_pagination.prev_num) }}" class="btn">上一页</a>
+            {% endif %}
+            
+            {% if users_pagination.has_next %}
+            <a href="{{ url_for('admin.users', page=users_pagination.next_num) }}" class="btn">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Advanced Modal -->
+<div id="editModal" class="modal-overlay" onclick="handleCoverClick(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-cover">
+            <div class="modal-close" onclick="closeModal()" title="关闭">✕</div>
+            <div class="avatar-section">
+                <div class="avatar-wrapper" onclick="toggleAvatarEdit()" title="点此修改头像">
+                    <img id="m-avatar" src="" alt="avatar">
+                    <div class="overlay">📷</div>
+                </div>
+                <div class="user-header-info">
+                    <h3 id="m-header-name">加载中...</h3>
+                    <div id="m-header-role" class="sub-role"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-body">
+            <div class="avatar-input-box" id="avatarInputBox">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label style="color: var(--primary); text-align: center; margin-bottom: 12px; display: block;">📝 请选择新的头像图片</label>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                        <button type="button" class="btn" style="width: 100%; border: 1px dashed var(--primary); padding: 12px; background: rgba(88, 166, 255, 0.1); color: var(--primary); font-weight: bold; transition: all 0.2s;" onclick="document.getElementById('avatarFileInput').click()" onmouseover="this.style.background='rgba(88, 166, 255, 0.2)';" onmouseout="this.style.background='rgba(88, 166, 255, 0.1)';">
+                            <span style="margin-right: 8px;">📁</span> 选择本地图片上传
+                        </button>
+                        
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0;">
+                            <div style="flex:1; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                            <span style="font-size: 12px; color: var(--text-muted);">或使用外部图片 URL</span>
+                            <div style="flex:1; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="avatarUrlInput" class="form-control" placeholder="https://..." onkeydown="if(event.key==='Enter') applyAvatar()">
+                            <button type="button" class="btn btn-primary" onclick="applyAvatar()" style="white-space: nowrap;">使用链接</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-nav">
+                <div class="modal-nav-item active" onclick="switchTab('info')" id="nav-info">📋 基础资料设定</div>
+                <div class="modal-nav-item" onclick="switchTab('activity')" id="nav-activity">📈 评测活动追踪</div>
+            </div>
+
+            <div id="tab-info">
+                <input type="hidden" id="editUserId">
+                <input type="hidden" id="editAvatarVal">
+                <input type="hidden" id="editAvatarB64">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label>唯一身份标识 (UID: <span id="m-short-id"></span>)</label>
+                        <input type="text" id="editUsername" class="form-control" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>公开可用昵称</label>
+                        <input type="text" id="editNickname" class="form-control" placeholder="未设置">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>全局安全策略级别</label>
+                    <select id="editRole" class="form-control">
+                        <option value="user">USER - 受限的日常访问权限</option>
+                        <option value="admin">ADMIN - 高级后台控制权限</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">
+                    <button class="btn" onclick="closeModal()">取消并返回</button>
+                    <button class="btn btn-primary" onclick="saveUser()" style="padding-left: 20px; padding-right: 20px;">✅ 确认保存</button>
+                </div>
+            </div>
+
+            <div id="tab-activity" style="display: none;">
+                <div id="userSubmissions" class="activity-list">
+                    <div style="text-align: center; color: var(--text-muted); padding: 40px 0;">系统正在调取记录...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function handleCoverClick(e) {
+    if(e.target.id === 'editModal') closeModal();
+}
+
+function openModal(id) {
+    document.getElementById('editUserId').value = id;
+    switchTab('info');
+    document.getElementById('avatarInputBox').style.display = 'none';
+    
+    document.getElementById('m-header-name').innerText = '...';
+    document.getElementById('m-header-role').innerText = '';
+    
+    const m = document.getElementById('editModal');
+    m.classList.add('show');
+    
+    fetch(`/admin/api/users/${id}`)
+        .then(r => r.json())
+        .then(d => {
+            if (d.success) {
+                const u = d.user;
+                document.getElementById('m-avatar').src = u.avatar_url || `https://api.dicebear.com/7.x/identicon/svg?seed=${u.username}`;
+                document.getElementById('editAvatarVal').value = u.avatar_url || '';
+                if(document.getElementById('editAvatarB64')) document.getElementById('editAvatarB64').value = '';
+                if(document.getElementById('avatarFileInput')) document.getElementById('avatarFileInput').value = '';
+                if(document.getElementById('avatarUrlInput')) document.getElementById('avatarUrlInput').value = '';
+                document.getElementById('m-header-name').innerText = u.nickname || u.username;
+                document.getElementById('m-header-role').innerText = u.role === 'admin' ? 'ROOT ADMINISTRATOR' : 'GENERAL MEMBER';
+                document.getElementById('m-short-id').innerText = u.id.substring(0,8);
+                document.getElementById('editUsername').value = u.username;
+                document.getElementById('editNickname').value = u.nickname || '';
+                document.getElementById('editRole').value = u.role;
+                
+                loadSub(id);
+            }
+        });
+}
+
+function closeModal() {
+    document.getElementById('editModal').classList.remove('show');
+    setTimeout(() => { document.getElementById('avatarInputBox').style.display = 'none'; }, 300);
+}
+
+function switchTab(t) {
+    document.getElementById('tab-info').style.display = t === 'info' ? 'block' : 'none';
+    document.getElementById('tab-activity').style.display = t === 'activity' ? 'block' : 'none';
+    document.getElementById('nav-info').className = t === 'info' ? 'modal-nav-item active' : 'modal-nav-item';
+    document.getElementById('nav-activity').className = t === 'activity' ? 'modal-nav-item active' : 'modal-nav-item';
+}
+
+function toggleAvatarEdit() {
+    const box = document.getElementById('avatarInputBox');
+    if(box.style.display === 'block') {
+        box.style.display = 'none';
+    } else {
+        box.style.display = 'block';
+        document.getElementById('avatarUrlInput').value = document.getElementById('editAvatarVal').value;
+        document.getElementById('avatarUrlInput').focus();
+    }
+}
+
+
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size > 2 * 1024 * 1024) {
+        alert("图片不能超过 2MB，请选择更小的图片！");
+        e.target.value = '';
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const b64 = evt.target.result;
+        document.getElementById('editAvatarVal').value = ""; // clear URL
+        document.getElementById('editAvatarB64').value = b64;
+        document.getElementById('m-avatar').src = b64;
+        document.getElementById('avatarInputBox').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+function applyAvatar() {
+    const url = document.getElementById('avatarUrlInput').value.trim();
+    if (!url) return;
+    document.getElementById('editAvatarVal').value = url;
+    document.getElementById('editAvatarB64').value = ""; // clear possible base64
+    document.getElementById('m-avatar').src = url;
+    document.getElementById('avatarInputBox').style.display = 'none';
+}
+
+function loadSub(id) {
+    const c = document.getElementById('userSubmissions');
+    fetch(`/admin/api/users/${id}/submissions`).then(r => r.json())
+        .then(d => {
+            if(d.submissions.length === 0) {
+                c.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:50px 0;">
+                    <div style="font-size:32px; margin-bottom:12px; opacity:0.3;">🏜️</div>
+                    此节点下还没有产生任何代码运行记录
+                </div>`;
+                return;
+            }
+            let html = '';
+            d.submissions.forEach(s => {
+                let color = s.status === 'Accepted' ? 'var(--success)' : (s.status.includes('Wrong') ? 'var(--danger)' : 'var(--warning)');
+                html += `
+                <div class="activity-item">
+                    <div>
+                        <div class="activity-title">考核探针: ${s.pid}</div>
+                        <div class="activity-meta">
+                            <span class="lang-tag">${s.lang}</span> 
+                            <span>${s.created_at}</span>
+                        </div>
+                    </div>
+                    <div style="color: ${color}; font-weight: 600; font-size: 13px; text-transform: uppercase;">
+                        <span class="status-dot" style="background: ${color}; box-shadow: 0 0 8px ${color};"></span>${s.status}
+                    </div>
+                </div>`;
+            });
+            c.innerHTML = html;
+        });
+}
+
+function saveUser() {
+    const id = document.getElementById('editUserId').value;
+    const body = {
+        nickname: document.getElementById('editNickname').value,
+        role: document.getElementById('editRole').value,
+        avatar_url: document.getElementById('editAvatarVal').value,
+        avatar_b64: document.getElementById('editAvatarB64') ? document.getElementById('editAvatarB64').value : ''
+    };
+    
+    fetch(`/admin/api/users/${id}`, {
+        method: 'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    }).then(r=>r.json()).then(d=>{
+        if(d.success) location.reload();
+        else alert(d.error);
+    });
+}
+
+function deleteUser(id, name) {
+    if(confirm(`⚠️ 高维越权指示
+
+确定要无条件切除该身份节点 "${name}" 的所有相关权限与数据记录吗？此操作无法撤销！`)) {
+        fetch(`/admin/api/users/${id}`, {method:'DELETE'}).then(r=>r.json()).then(d=>{
+            if(d.success) location.reload();
+            else alert(d.error);
+        });
+    }
+}
+</script>
+{% endblock %}

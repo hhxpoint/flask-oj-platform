@@ -1,0 +1,7 @@
+{
+    "title": "找到字符串中所有字母异位词",
+    "difficulty": "中等",
+    "time_limit": 1000,
+    "memory_limit": 512,
+    "test_cases": 5
+}

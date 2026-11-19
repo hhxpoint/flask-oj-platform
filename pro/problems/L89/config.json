@@ -1,0 +1,7 @@
+{
+    "title": "环形子数组的最大和",
+    "difficulty": "中等",
+    "time_limit": 1000,
+    "memory_limit": 512,
+    "test_cases": 5
+}

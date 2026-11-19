@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>HHXPOINT OJ - 题库</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --bg: #0d1117; --nav: #161b22; --text: #c9d1d9; --border: #30363d; --hover: #21262d; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, sans-serif; }
+        .navbar { height: 60px; background: var(--nav); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 1.2rem; color: #58a6ff; letter-spacing: 1px;}
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .nav-user { display:flex; align-items:center; gap:8px; color: #c9d1d9; font-size: 14px; font-weight: 700; margin-right: 8px; }
+        .nav-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border:1px solid var(--border); background: #111; }
+        .nav-link, .nav-link-primary {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: #c9d1d9;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .nav-link:hover { background: rgba(88, 166, 255, 0.12); border-color: #58a6ff; color: #58a6ff; }
+        .nav-link-primary { background: rgba(35, 134, 54, 0.15); border-color: rgba(35, 134, 54, 0.55); color: #3fb950; }
+        .nav-link-primary:hover { background: rgba(35, 134, 54, 0.25); }
+        .container { max-width: 1000px; margin: 40px auto; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; background: var(--nav); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: rgba(255,255,255,0.05); color: #8b949e; text-transform: uppercase; font-size: 13px; }
+        tr:hover { background: var(--hover); cursor: pointer; transition: 0.2s; }
+        a { color: inherit; text-decoration: none; display: block; }
+        .flash-messages { list-style: none; padding: 0; margin: 0 0 16px; }
+        .flash-messages li { padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+        .flash-success { background: rgba(35, 134, 54, 0.22); color: #3fb950; }
+        .flash-error { background: rgba(248, 81, 73, 0.22); color: #f85149; }
+        .flash-info { background: rgba(88, 166, 255, 0.2); color: #58a6ff; }
+        .diff { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .diff.简单 { background: rgba(35, 134, 54, 0.2); color: #3fb950; }
+        .diff.中等 { background: rgba(210, 153, 34, 0.2); color: #d29922; }
+        .diff.困难 { background: rgba(248, 81, 73, 0.2); color: #f85149; }
+        .btn-pk-entry {
+            border-color: #58a6ff;
+            color: #58a6ff;
+            background: rgba(88, 166, 255, 0.12);
+            cursor: pointer;
+        }
+        .btn-pk-entry:hover {
+            background: rgba(88, 166, 255, 0.22);
+        }
+        .pk-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(255, 178, 107, 0.16), transparent 36%),
+                radial-gradient(circle at 82% 76%, rgba(255, 128, 120, 0.12), transparent 40%),
+                rgba(10, 12, 16, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 10001;
+        }
+        .pk-modal-card {
+            width: 620px;
+            max-width: calc(100vw - 24px);
+            background: linear-gradient(155deg, #2d2219 0%, #1f1712 55%, #161012 100%);
+            border: 1px solid rgba(255, 177, 116, 0.4);
+            border-radius: 18px;
+            box-shadow: 0 20px 52px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 213, 170, 0.08) inset;
+        }
+        .pk-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 198, 147, 0.2);
+        }
+        .pk-modal-title {
+            margin: 0;
+            font-size: 17px;
+            color: #ffd5a5;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 12px rgba(255, 186, 120, 0.4);
+        }
+        .pk-close {
+            border: none;
+            background: transparent;
+            color: #f6d2b3;
+            font-size: 22px;
+            padding: 0;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .pk-modal-body {
+            padding: 16px;
+        }
+        .pk-block {
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 197, 145, 0.2);
+            background: linear-gradient(145deg, rgba(255, 205, 154, 0.07), rgba(255, 170, 130, 0.03));
+        }
+        .pk-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pk-row + .pk-row {
+            margin-top: 8px;
+        }
+        .pk-label {
+            color: #d6b89a;
+            font-size: 12px;
+            min-width: 72px;
+        }
+        .pk-pill {
+            border: 1px solid rgba(255, 199, 146, 0.25);
+            color: #f2dcc6;
+            background: rgba(255, 214, 177, 0.06);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+        .pk-pill:hover {
+            border-color: rgba(255, 193, 134, 0.55);
+            background: rgba(255, 214, 177, 0.12);
+        }
+        .pk-pill.active {
+            border-color: #ffca94;
+            color: #ffe4c9;
+            background: linear-gradient(120deg, rgba(255, 182, 118, 0.32), rgba(255, 142, 107, 0.26));
+            box-shadow: 0 0 14px rgba(255, 181, 110, 0.24);
+        }
+        .pk-size-row {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            margin-left: 2px;
+        }
+        .pk-size-btn {
+            border: 1px solid rgba(255, 202, 155, 0.35);
+            color: #f7e3cf;
+            background: linear-gradient(140deg, rgba(255, 206, 160, 0.12), rgba(255, 166, 120, 0.08));
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 42px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .pk-size-btn:hover {
+            border-color: rgba(255, 205, 156, 0.6);
+            background: rgba(255, 207, 158, 0.18);
+        }
+        .pk-size-btn.active {
+            border-color: #ffd3a1;
+            background: linear-gradient(120deg, rgba(255, 192, 133, 0.38), rgba(255, 157, 118, 0.24));
+            box-shadow: 0 0 12px rgba(255, 186, 123, 0.25);
+        }
+        .pk-current-problem-row {
+            margin-top: 10px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(255, 198, 147, 0.2);
+        }
+        .pk-search {
+            flex: 1;
+            min-width: 180px;
+            background: rgba(30, 20, 16, 0.72);
+            color: #fae8d7;
+            border: 1px solid rgba(255, 198, 147, 0.22);
+            border-radius: 8px;
+            padding: 8px 10px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .pk-search:focus {
+            border-color: rgba(255, 202, 148, 0.55);
+            box-shadow: 0 0 0 3px rgba(255, 176, 111, 0.16);
+        }
+        .pk-problem-list {
+            max-height: 130px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 198, 147, 0.2);
+            border-radius: 8px;
+            margin-top: 8px;
+            background: rgba(36, 25, 20, 0.6);
+        }
+        .pk-problem-item {
+            padding: 8px 10px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255, 211, 173, 0.1);
+            font-size: 13px;
+            color: #f2dec9;
+        }
+        .pk-problem-item:last-child {
+            border-bottom: none;
+        }
+        .pk-problem-item:hover,
+        .pk-problem-item.active {
+            background: linear-gradient(90deg, rgba(255, 196, 137, 0.2), rgba(255, 154, 124, 0.14));
+        }
+        .pk-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pk-actions button {
+            border: 1px solid rgba(255, 196, 136, 0.35);
+            border-radius: 10px;
+            background: rgba(255, 208, 161, 0.08);
+            color: #f9e4ce;
+            font-weight: 700;
+            transition: all 0.22s ease;
+        }
+        .pk-actions button:hover {
+            background: rgba(255, 202, 150, 0.16);
+            border-color: rgba(255, 199, 138, 0.65);
+        }
+        .pk-room {
+            border: 1px solid rgba(255, 200, 148, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            background: rgba(27, 19, 16, 0.62);
+        }
+        .pk-room p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #ecd3bc;
+        }
+        .pk-code {
+            color: #ffca8a;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+        }
+        .pk-players {
+            margin-top: 8px;
+            display: grid;
+            gap: 6px;
+        }
+        .pk-player-item {
+            border: 1px solid rgba(255, 198, 147, 0.2);
+            border-radius: 7px;
+            padding: 7px 9px;
+            font-size: 12px;
+            color: #f2dcc5;
+            background: rgba(255, 198, 147, 0.06);
+        }
+        .pk-msg {
+            margin-top: 10px;
+            font-size: 12px;
+            min-height: 18px;
+            color: #ff9a8e;
+        }
+
+        .music-widget {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            width: 232px;
+            max-width: calc(100vw - 28px);
+            z-index: 10020;
+            border: 1px solid rgba(110, 186, 255, 0.42);
+            border-radius: 16px;
+            background: linear-gradient(160deg, rgba(9, 18, 30, 0.92), rgba(6, 12, 22, 0.92));
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(140, 205, 255, 0.08);
+            overflow: hidden;
+            transition: width 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+            backdrop-filter: blur(6px);
+        }
+
+        .music-widget.is-expanded {
+            width: 274px;
+        }
+
+        .music-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(88, 166, 255, 0.18);
+        }
+
+        .music-title {
+            font-size: 12px;
+            color: #9ecaff;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .music-toggle {
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 11px;
+            background: rgba(88, 166, 255, 0.14);
+            color: #d9ebff;
+            cursor: pointer;
+        }
+
+        .music-body {
+            padding: 10px 12px 12px;
+            display: grid;
+            gap: 7px;
+        }
+
+        .music-track {
+            color: #c9d1d9;
+            font-size: 11px;
+            min-height: 18px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            color: #dbeaff;
+        }
+
+        .music-viz-wrap {
+            border: 1px solid rgba(106, 175, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(8, 15, 26, 0.75);
+            padding: 3px 6px;
+        }
+
+        .music-viz {
+            width: 100%;
+            height: 28px;
+            display: block;
+        }
+
+        .music-select {
+            width: 100%;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 6px 9px;
+            background: #0d1117;
+            color: #c9d1d9;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .music-progress-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .music-progress {
+            flex: 1;
+            accent-color: #7fc8ff;
+        }
+
+        .music-time {
+            min-width: 72px;
+            text-align: right;
+            color: #8fb4d6;
+            font-size: 10px;
+            letter-spacing: 0.2px;
+        }
+
+        .music-btn {
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            border-radius: 8px;
+            background: rgba(88, 166, 255, 0.16);
+            color: #d9ebff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            cursor: pointer;
+        }
+
+        .music-volume {
+            flex: 1;
+            accent-color: #58a6ff;
+        }
+
+        .music-status {
+            color: #89a7c5;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+    </style>
+
+    
+</head>
+
+
+
+<body>
+    <nav class="navbar">
+        <span>HHXPOINT PREMIUM OJ</span>
+        <div class="nav-right">
+            {% if current_user %}
+                <span class="nav-user"><img class="nav-avatar" src="{{ current_user.display_avatar }}" onerror="this.onerror=null;this.src='{{ current_user.fallback_avatar }}';" alt="avatar"><span>{{ current_user.display_name }}</span></span>
+                <button class="nav-link btn-pk-entry" type="button" onclick="openPkDialog()">⚔ PK 对战</button>
+                <a href="{{ url_for('profile') }}" class="nav-link">个人资料</a>
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('admin.index') }}" class="nav-link">管理后台</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}" class="nav-link">退出</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="nav-link">登录</a>
+                <a href="{{ url_for('auth.register') }}" class="nav-link-primary">注册</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-messages">
+                {% for category, message in messages %}
+                    <li class="flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+        <h2>📚 题目列表</h2>
+        <table>
+            <thead><tr><th width="15%">题号</th><th>题目名称</th><th width="15%">难度</th></tr></thead>
+            <tbody>
+                {% for p in problems %}
+                <tr onclick="window.location.href='/problem/{{ p.pid }}'">
+                    <td style="color:#58a6ff; font-weight:bold;">{{ p.pid }}</td>
+                    <td>{{ p.title }}</td>
+                    <td><span class="diff {{ p.difficulty }}">{{ p.difficulty }}</span></td>
+                </tr>
+                {% endfor %}
+                {% if not problems %}
+                <tr><td colspan="3" style="text-align:center; padding: 30px; color:#8b949e;">题库空空如也，快去 /problems 目录下创建题目吧！</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <section class="music-widget" id="music-widget">
+        <div class="music-head">
+            <span class="music-title">音乐播放器</span>
+            <button type="button" class="music-toggle" id="music-toggle">展开</button>
+        </div>
+        <div class="music-body" id="music-body" style="display:none;">
+            <div class="music-track" id="music-track">未播放</div>
+            <div class="music-viz-wrap"><canvas id="music-viz" class="music-viz" width="248" height="28"></canvas></div>
+            <select id="music-select" class="music-select"></select>
+            <div class="music-progress-row">
+                <input type="range" id="music-progress" class="music-progress" min="0" max="1000" step="1" value="0">
+                <span class="music-time" id="music-time">00:00 / 00:00</span>
+            </div>
+            <div class="music-controls">
+                <button type="button" class="music-btn" id="music-play">播放</button>
+                <button type="button" class="music-btn" id="music-next">下一首</button>
+                <input type="range" id="music-volume" class="music-volume" min="0" max="1" step="0.05" value="0.6">
+            </div>
+            <div class="music-status" id="music-status">待机中</div>
+        </div>
+        <audio id="music-audio" preload="none"></audio>
+    </section>
+
+        {% if current_user %}
+        <div class="pk-modal" id="pk-modal">
+                <div class="pk-modal-card">
+                        <div class="pk-modal-header">
+                                <h3 class="pk-modal-title">REAL-TIME PK ARENA</h3>
+                                <button class="pk-close" type="button" onclick="closePkDialog()">&times;</button>
+                        </div>
+                        <div class="pk-modal-body">
+                                <div class="pk-block">
+                                        <div class="pk-row">
+                                                <span class="pk-label">模式</span>
+                                                <button id="mode-duel" class="pk-pill active" type="button" onclick="setMode('duel')">双人对战</button>
+                                                <button id="mode-rank" class="pk-pill" type="button" onclick="setMode('rank')">多人排位</button>
+                                            <div class="pk-size-row" id="pk-size-row">
+                                                <button class="pk-size-btn" type="button" onclick="setRankPlayers(3)">3人</button>
+                                                <button class="pk-size-btn active" type="button" onclick="setRankPlayers(4)">4人</button>
+                                                <button class="pk-size-btn" type="button" onclick="setRankPlayers(5)">5人</button>
+                                                <button class="pk-size-btn" type="button" onclick="setRankPlayers(6)">6人</button>
+                                            </div>
+                                        </div>
+                                        <div class="pk-row">
+                                                <span class="pk-label">题目</span>
+                                                <button id="prob-random" class="pk-pill active" type="button" onclick="setProblemMode('random')">随机选题</button>
+                                                <button id="prob-manual" class="pk-pill" type="button" onclick="setProblemMode('manual')">搜题 PK</button>
+                                        </div>
+                                        <div class="pk-row" id="manual-search-row" style="display:none;">
+                                                <input id="pk-problem-search" class="pk-search" placeholder="搜索题号或题名，如 L1 / 两数之和" oninput="renderProblemCandidates()">
+                                        </div>
+                                        <div id="pk-problem-list" class="pk-problem-list" style="display:none;"></div>
+                                        <div class="pk-row pk-current-problem-row">
+                                                <span class="pk-label">当前题目</span>
+                                                <span id="pk-selected-problem" style="font-size:13px; color:#58a6ff;">未选择</span>
+                                        </div>
+                                </div>
+
+                                <div class="pk-block">
+                                        <div class="pk-actions">
+                                                <button class="nav-link btn-pk-entry" type="button" onclick="createPkRoom()">创建房间</button>
+                                                <button class="nav-link" type="button" onclick="copyPkCode()">复制邀请码</button>
+                                                <button class="nav-link" type="button" onclick="leavePkLocal()">退出PK</button>
+                                        </div>
+                                        <div class="pk-row" style="margin-top:10px;">
+                                                <input id="pk-join-input" class="pk-search" placeholder="输入邀请码加入对战">
+                                                <button class="nav-link-primary" type="button" onclick="joinPkRoom()">加入</button>
+                                        </div>
+                                        <div class="pk-room" id="pk-room" style="display:none;">
+                                                <p>房间码: <span id="pk-room-code" class="pk-code">-</span></p>
+                                                <p id="pk-room-status">状态: 未开始</p>
+                                                <p id="pk-room-timer">赛时: 00.00.00</p>
+                                                <div id="pk-players" class="pk-players"></div>
+                                        </div>
+                                        <div class="pk-msg" id="pk-msg"></div>
+                                </div>
+                        </div>
+                </div>
+        </div>
+        {% endif %}
+
+        {% if current_user %}
+        <script>
+            const allProblems = {{ problems | tojson }};
+            let pkMode = 'duel';
+            let pkProblemMode = 'random';
+            let pkSelectedPid = null;
+            let pkRoomCode = null;
+            let pkPolling = null;
+            let pkLastEventId = 0;
+            let pkRedirecting = false;
+            let pkRankPlayers = 4;
+            let pkRoomTimerTick = null;
+            let pkRoomStartedAtMs = null;
+
+            function openPkDialog() {
+                document.getElementById('pk-modal').style.display = 'flex';
+                setPkMessage('', false);
+                pickRandomProblem();
+            }
+
+            function closePkDialog() {
+                document.getElementById('pk-modal').style.display = 'none';
+            }
+
+            function setPkMessage(msg, isError = true) {
+                const el = document.getElementById('pk-msg');
+                el.style.color = isError ? '#f85149' : '#3fb950';
+                el.textContent = msg || '';
+            }
+
+            function formatElapsed(sec) {
+                const s = Math.max(0, Number(sec || 0));
+                const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+                const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+                const ss = String(Math.floor(s % 60)).padStart(2, '0');
+                return `${hh}.${mm}.${ss}`;
+            }
+
+            function stopPkRoomTimer() {
+                if (pkRoomTimerTick) {
+                    clearInterval(pkRoomTimerTick);
+                    pkRoomTimerTick = null;
+                }
+                pkRoomStartedAtMs = null;
+            }
+
+            function startPkRoomTimer(startedAt) {
+                const startedAtMs = Number(startedAt || 0) * 1000;
+                if (!startedAtMs) return;
+                pkRoomStartedAtMs = startedAtMs;
+
+                if (pkRoomTimerTick) return;
+                const tick = () => {
+                    if (!pkRoomStartedAtMs) return;
+                    const elapsedSec = Math.max(0, (Date.now() - pkRoomStartedAtMs) / 1000);
+                    document.getElementById('pk-room-timer').textContent = `赛时: ${formatElapsed(elapsedSec)}`;
+                };
+                tick();
+                pkRoomTimerTick = setInterval(tick, 250);
+            }
+
+            function setMode(mode) {
+                pkMode = mode;
+                document.getElementById('mode-duel').classList.toggle('active', mode === 'duel');
+                document.getElementById('mode-rank').classList.toggle('active', mode === 'rank');
+                document.getElementById('pk-size-row').style.display = mode === 'rank' ? 'flex' : 'none';
+            }
+
+            function setRankPlayers(n) {
+                pkRankPlayers = Number(n || 4);
+                document.querySelectorAll('#pk-size-row .pk-size-btn').forEach((btn) => {
+                    const v = Number((btn.textContent || '').replace('人', ''));
+                    btn.classList.toggle('active', v === pkRankPlayers);
+                });
+            }
+
+            function setProblemMode(mode) {
+                pkProblemMode = mode;
+                document.getElementById('prob-random').classList.toggle('active', mode === 'random');
+                document.getElementById('prob-manual').classList.toggle('active', mode === 'manual');
+                document.getElementById('manual-search-row').style.display = mode === 'manual' ? 'flex' : 'none';
+                document.getElementById('pk-problem-list').style.display = mode === 'manual' ? 'block' : 'none';
+                if (mode === 'manual') {
+                    renderProblemCandidates();
+                } else {
+                    pickRandomProblem();
+                }
+            }
+
+            function setSelectedProblem(p) {
+                if (!p) return;
+                pkSelectedPid = p.pid;
+                document.getElementById('pk-selected-problem').textContent = `${p.pid} - ${p.title}`;
+            }
+
+            function pickRandomProblem() {
+                if (!allProblems.length) {
+                    pkSelectedPid = null;
+                    document.getElementById('pk-selected-problem').textContent = '题库为空';
+                    return;
+                }
+                const idx = Math.floor(Math.random() * allProblems.length);
+                setSelectedProblem(allProblems[idx]);
+            }
+
+            function renderProblemCandidates() {
+                const list = document.getElementById('pk-problem-list');
+                const kw = (document.getElementById('pk-problem-search').value || '').trim().toLowerCase();
+                const matched = allProblems.filter(p => {
+                    const pid = String(p.pid || '').toLowerCase();
+                    const title = String(p.title || '').toLowerCase();
+                    return !kw || pid.includes(kw) || title.includes(kw);
+                }).slice(0, 20);
+                list.innerHTML = '';
+                matched.forEach(p => {
+                    const row = document.createElement('div');
+                    row.className = 'pk-problem-item' + (p.pid === pkSelectedPid ? ' active' : '');
+                    row.textContent = `${p.pid} - ${p.title}`;
+                    row.onclick = () => {
+                        setSelectedProblem(p);
+                        renderProblemCandidates();
+                    };
+                    list.appendChild(row);
+                });
+            }
+
+            function renderPkRoom(room) {
+                if (!room) return;
+                const stateText = room.status === 'waiting' ? '等待开赛' : (room.status === 'ongoing' ? '进行中' : '已结束');
+                document.getElementById('pk-room').style.display = 'block';
+                document.getElementById('pk-room-code').textContent = room.room_code || '-';
+                document.getElementById('pk-room-status').textContent = `状态: ${stateText} | 模式: ${room.mode === 'duel' ? '双人对战' : '多人排位'} | ${room.player_count}/${room.max_players}`;
+                if (room.status === 'ongoing' && room.started_at) {
+                    startPkRoomTimer(room.started_at);
+                } else {
+                    stopPkRoomTimer();
+                    document.getElementById('pk-room-timer').textContent = `赛时: ${formatElapsed(room.elapsed_time || 0)}`;
+                }
+                const list = document.getElementById('pk-players');
+                list.innerHTML = '';
+                (room.players || []).forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'pk-player-item';
+                    div.textContent = `${p.display_name || p.username} - ${p.status || 'pending'}`;
+                    list.appendChild(div);
+                });
+
+                if (room.status === 'ongoing' && !pkRedirecting) {
+                    pkRedirecting = true;
+                    window.location.href = `/problem/${encodeURIComponent(room.pid)}?pk_room=${encodeURIComponent(room.room_code)}&pk_countdown=1`;
+                }
+            }
+
+            function consumePkEvents(events) {
+                (events || []).forEach(ev => {
+                    pkLastEventId = Math.max(pkLastEventId, Number(ev.id || 0));
+                });
+            }
+
+            async function fetchPkState() {
+                if (!pkRoomCode || pkRedirecting) return;
+                try {
+                    const res = await fetch(`/api/pk/state/${pkRoomCode}?last_event_id=${pkLastEventId}`);
+                    const data = await res.json();
+                    if (!data.success) {
+                        setPkMessage(data.error || '房间状态获取失败');
+                        return;
+                    }
+                    renderPkRoom(data.room);
+                    consumePkEvents(data.events || []);
+                } catch (err) {
+                    setPkMessage(`获取状态失败: ${err}`);
+                }
+            }
+
+            function startPkPolling() {
+                if (pkPolling) clearInterval(pkPolling);
+                fetchPkState();
+                pkPolling = setInterval(fetchPkState, 1200);
+            }
+
+            function leavePkLocal() {
+                if (pkPolling) {
+                    clearInterval(pkPolling);
+                    pkPolling = null;
+                }
+                stopPkRoomTimer();
+                pkRoomCode = null;
+                pkLastEventId = 0;
+                pkRedirecting = false;
+                document.getElementById('pk-room').style.display = 'none';
+                document.getElementById('pk-room-code').textContent = '-';
+                document.getElementById('pk-room-status').textContent = '状态: 未开始';
+                document.getElementById('pk-room-timer').textContent = '赛时: 00.00.00';
+                document.getElementById('pk-players').innerHTML = '';
+                setPkMessage('已清除本地PK状态。', false);
+            }
+
+            async function createPkRoom() {
+                if (!pkSelectedPid) {
+                    setPkMessage('请先选择题目');
+                    return;
+                }
+                try {
+                    const payload = {
+                        pid: pkSelectedPid,
+                        mode: pkMode,
+                        max_players: pkRankPlayers,
+                    };
+                    const res = await fetch('/api/pk/create', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json();
+                    if (!data.success) {
+                        setPkMessage(data.error || '创建房间失败');
+                        return;
+                    }
+                    pkRoomCode = data.room_code;
+                    pkLastEventId = 0;
+                    renderPkRoom(data.room);
+                    setPkMessage('房间创建成功，等待人齐自动开赛。', false);
+                    startPkPolling();
+                } catch (err) {
+                    setPkMessage(`创建房间失败: ${err}`);
+                }
+            }
+
+            async function joinPkRoom() {
+                const roomCode = (document.getElementById('pk-join-input').value || '').trim();
+                if (!roomCode) {
+                    setPkMessage('请输入邀请码');
+                    return;
+                }
+                try {
+                    const res = await fetch('/api/pk/join', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ room_code: roomCode }),
+                    });
+                    const data = await res.json();
+                    if (!data.success) {
+                        setPkMessage(data.error || '加入失败');
+                        return;
+                    }
+                    pkRoomCode = data.room_code;
+                    pkLastEventId = 0;
+                    renderPkRoom(data.room);
+                    setPkMessage('加入成功，等待开赛。', false);
+                    startPkPolling();
+                } catch (err) {
+                    setPkMessage(`加入房间失败: ${err}`);
+                }
+            }
+
+            async function copyPkCode() {
+                const code = document.getElementById('pk-room-code').textContent;
+                if (!code || code === '-') {
+                    setPkMessage('暂无可复制的邀请码');
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(code);
+                    setPkMessage('邀请码已复制。', false);
+                } catch (err) {
+                    setPkMessage('复制失败，请手动复制。');
+                }
+            }
+
+            pickRandomProblem();
+        </script>
+        {% endif %}
+
+        <script>
+            (function initMusicPlayer() {
+                const widget = document.getElementById('music-widget');
+                const body = document.getElementById('music-body');
+                const toggle = document.getElementById('music-toggle');
+                const select = document.getElementById('music-select');
+                const playBtn = document.getElementById('music-play');
+                const nextBtn = document.getElementById('music-next');
+                const volume = document.getElementById('music-volume');
+                const progress = document.getElementById('music-progress');
+                const timeLabel = document.getElementById('music-time');
+                const trackLabel = document.getElementById('music-track');
+                const statusLabel = document.getElementById('music-status');
+                const audio = document.getElementById('music-audio');
+                const vizCanvas = document.getElementById('music-viz');
+                const mainContainer = document.querySelector('.container');
+                const vizCtx = vizCanvas.getContext('2d');
+
+                let tracks = [];
+                let currentIndex = -1;
+                let isExpanded = false;
+                let audioCtx = null;
+                let analyser = null;
+                let sourceNode = null;
+                let vizFrame = null;
+                let freqData = null;
+                let isDraggingProgress = false;
+
+                function formatClock(sec) {
+                    const t = Math.max(0, Math.floor(Number(sec || 0)));
+                    const mm = String(Math.floor(t / 60)).padStart(2, '0');
+                    const ss = String(t % 60).padStart(2, '0');
+                    return `${mm}:${ss}`;
+                }
+
+                function updateProgressUI() {
+                    const duration = Number(audio.duration || 0);
+                    const current = Number(audio.currentTime || 0);
+                    if (duration > 0) {
+                        if (!isDraggingProgress) {
+                            progress.value = String(Math.round((current / duration) * 1000));
+                        }
+                        timeLabel.textContent = `${formatClock(current)} / ${formatClock(duration)}`;
+                    } else {
+                        if (!isDraggingProgress) {
+                            progress.value = '0';
+                        }
+                        timeLabel.textContent = '00:00 / 00:00';
+                    }
+                }
+
+                function seekFromProgressValue() {
+                    const duration = Number(audio.duration || 0);
+                    if (!duration || !Number.isFinite(duration)) return;
+                    const ratio = Math.max(0, Math.min(1, Number(progress.value || 0) / 1000));
+                    audio.currentTime = ratio * duration;
+                    updateProgressUI();
+                }
+
+                function updateWidgetPosition() {
+                    if (!mainContainer) return;
+                    const rect = mainContainer.getBoundingClientRect();
+                    const expectedWidth = isExpanded ? 274 : 232;
+                    const rightSpace = window.innerWidth - rect.right;
+                    const canDockRightGutter = window.innerWidth >= 1280 && rightSpace >= expectedWidth + 14;
+
+                    if (canDockRightGutter) {
+                        const left = Math.min(window.innerWidth - expectedWidth - 16, rect.right + 12);
+                        widget.style.left = `${left}px`;
+                        widget.style.right = 'auto';
+                        widget.style.top = '86px';
+                        widget.style.bottom = 'auto';
+                    } else {
+                        widget.style.left = 'auto';
+                        widget.style.right = '16px';
+                        widget.style.top = 'auto';
+                        widget.style.bottom = '16px';
+                    }
+                }
+
+                function drawIdleViz() {
+                    vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+                    vizCtx.strokeStyle = 'rgba(124, 190, 255, 0.55)';
+                    vizCtx.lineWidth = 1.5;
+                    vizCtx.beginPath();
+                    vizCtx.moveTo(0, vizCanvas.height / 2);
+                    vizCtx.lineTo(vizCanvas.width, vizCanvas.height / 2);
+                    vizCtx.stroke();
+                }
+
+                function ensureAudioGraph() {
+                    if (audioCtx) return;
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioCtx = new Ctx();
+                    analyser = audioCtx.createAnalyser();
+                    analyser.fftSize = 128;
+                    analyser.smoothingTimeConstant = 0.82;
+                    sourceNode = audioCtx.createMediaElementSource(audio);
+                    sourceNode.connect(analyser);
+                    analyser.connect(audioCtx.destination);
+                    freqData = new Uint8Array(analyser.frequencyBinCount);
+                }
+
+                function stopVisualizer() {
+                    if (vizFrame) {
+                        cancelAnimationFrame(vizFrame);
+                        vizFrame = null;
+                    }
+                    drawIdleViz();
+                }
+
+                function startVisualizer() {
+                    if (!analyser || !freqData) {
+                        drawIdleViz();
+                        return;
+                    }
+                    if (vizFrame) return;
+                    const render = () => {
+                        if (!analyser || !freqData) {
+                            stopVisualizer();
+                            return;
+                        }
+
+                        analyser.getByteFrequencyData(freqData);
+                        vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+
+                        const bars = 32;
+                        const gap = 2;
+                        const barWidth = (vizCanvas.width - (bars - 1) * gap) / bars;
+                        for (let i = 0; i < bars; i += 1) {
+                            const val = freqData[i] / 255;
+                            const h = Math.max(2, val * (vizCanvas.height - 2));
+                            const x = i * (barWidth + gap);
+                            const y = vizCanvas.height - h;
+                            const grad = vizCtx.createLinearGradient(0, y, 0, vizCanvas.height);
+                            grad.addColorStop(0, 'rgba(130, 210, 255, 0.95)');
+                            grad.addColorStop(1, 'rgba(84, 151, 255, 0.45)');
+                            vizCtx.fillStyle = grad;
+                            vizCtx.fillRect(x, y, barWidth, h);
+                        }
+
+                        vizFrame = requestAnimationFrame(render);
+                    };
+                    vizFrame = requestAnimationFrame(render);
+                }
+
+                function setExpanded(v) {
+                    isExpanded = !!v;
+                    body.style.display = isExpanded ? 'grid' : 'none';
+                    toggle.textContent = isExpanded ? '收起' : '展开';
+                    widget.classList.toggle('is-expanded', isExpanded);
+                    updateWidgetPosition();
+                }
+
+                function updateTrackLabel() {
+                    if (currentIndex < 0 || currentIndex >= tracks.length) {
+                        trackLabel.textContent = '未播放';
+                        return;
+                    }
+                    trackLabel.textContent = `正在播放: ${tracks[currentIndex].title}`;
+                }
+
+                function updatePlayBtn() {
+                    playBtn.textContent = audio.paused ? '播放' : '暂停';
+                }
+
+                function playTrack(idx) {
+                    if (!tracks.length) return;
+                    currentIndex = (idx + tracks.length) % tracks.length;
+                    select.value = String(currentIndex);
+                    audio.src = tracks[currentIndex].url;
+                    progress.value = '0';
+                    updateProgressUI();
+                    updateTrackLabel();
+                    statusLabel.textContent = '加载中...';
+                    audio.play().then(updatePlayBtn).catch(() => {
+                        statusLabel.textContent = '点击播放开始';
+                        updatePlayBtn();
+                    });
+                }
+
+                function loadTracks(list) {
+                    tracks = list || [];
+                    select.innerHTML = '';
+                    if (!tracks.length) {
+                        const option = document.createElement('option');
+                        option.textContent = '暂无音频文件';
+                        option.value = '-1';
+                        select.appendChild(option);
+                        select.disabled = true;
+                        playBtn.disabled = true;
+                        nextBtn.disabled = true;
+                        progress.disabled = true;
+                        trackLabel.textContent = '未检测到歌曲';
+                        statusLabel.textContent = '歌单为空';
+                        stopVisualizer();
+                        progress.value = '0';
+                        timeLabel.textContent = '00:00 / 00:00';
+                        return;
+                    }
+
+                    tracks.forEach((t, idx) => {
+                        const option = document.createElement('option');
+                        option.value = String(idx);
+                        option.textContent = t.title;
+                        select.appendChild(option);
+                    });
+                    select.disabled = false;
+                    playBtn.disabled = false;
+                    nextBtn.disabled = false;
+                    progress.disabled = false;
+                    currentIndex = 0;
+                    select.value = '0';
+                    audio.src = tracks[0].url;
+                    statusLabel.textContent = '待机中';
+                    progress.value = '0';
+                    timeLabel.textContent = '00:00 / 00:00';
+                    updateTrackLabel();
+                }
+
+                async function fetchTracks() {
+                    try {
+                        const res = await fetch('/api/music/tracks');
+                        const data = await res.json();
+                        loadTracks(data.success ? data.tracks : []);
+                    } catch (_) {
+                        loadTracks([]);
+                    }
+                }
+
+                toggle.addEventListener('click', () => setExpanded(!isExpanded));
+                playBtn.addEventListener('click', () => {
+                    if (!tracks.length) return;
+                    ensureAudioGraph();
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    if (audio.paused) {
+                        if (!audio.src) {
+                            playTrack(currentIndex >= 0 ? currentIndex : 0);
+                        } else {
+                            audio.play().then(updatePlayBtn).catch(() => updatePlayBtn());
+                        }
+                    } else {
+                        audio.pause();
+                        updatePlayBtn();
+                    }
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    if (!tracks.length) return;
+                    playTrack(currentIndex + 1);
+                });
+
+                select.addEventListener('change', () => {
+                    const idx = Number(select.value);
+                    if (!Number.isFinite(idx) || idx < 0) return;
+                    playTrack(idx);
+                });
+
+                volume.addEventListener('input', () => {
+                    audio.volume = Number(volume.value || 0.6);
+                });
+
+                progress.addEventListener('mousedown', () => {
+                    isDraggingProgress = true;
+                });
+                progress.addEventListener('touchstart', () => {
+                    isDraggingProgress = true;
+                }, { passive: true });
+
+                progress.addEventListener('input', () => {
+                    seekFromProgressValue();
+                });
+
+                const stopDragging = () => {
+                    if (!isDraggingProgress) return;
+                    isDraggingProgress = false;
+                    seekFromProgressValue();
+                };
+                progress.addEventListener('mouseup', stopDragging);
+                progress.addEventListener('touchend', stopDragging);
+
+                audio.addEventListener('ended', () => {
+                    if (!tracks.length) return;
+                    playTrack(currentIndex + 1);
+                });
+                audio.addEventListener('loadedmetadata', updateProgressUI);
+                audio.addEventListener('timeupdate', updateProgressUI);
+                audio.addEventListener('play', () => {
+                    updatePlayBtn();
+                    statusLabel.textContent = '播放中';
+                    ensureAudioGraph();
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    startVisualizer();
+                });
+                audio.addEventListener('pause', () => {
+                    updatePlayBtn();
+                    statusLabel.textContent = '已暂停';
+                    stopVisualizer();
+                });
+                audio.addEventListener('error', () => {
+                    statusLabel.textContent = '播放失败';
+                    stopVisualizer();
+                    updateProgressUI();
+                });
+
+                audio.volume = Number(volume.value || 0.6);
+                progress.disabled = true;
+                setExpanded(false);
+                drawIdleViz();
+                updateProgressUI();
+                updateWidgetPosition();
+                window.addEventListener('resize', updateWidgetPosition);
+                fetchTracks();
+            })();
+        </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+    "title": "最长连续序列",
+    "difficulty": "中等",
+    "time_limit": 1000,
+    "memory_limit": 512,
+    "test_cases": 5
+}

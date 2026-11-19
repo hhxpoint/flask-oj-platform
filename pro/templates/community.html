@@ -1,0 +1,2050 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第谷社区</title>
+
+    <!-- 标签页图标 (Favicon) - 采用与社区品牌一致的蓝色经纬网地球图标 -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239fd9ff%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><circle cx=%2212%22 cy=%2212%22 r=%2210%22/><line x1=%222%22 y1=%2212%22 x2=%2222%22 y2=%2212%22/><path d=%22M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z%22/></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f141b;
+            --panel: #1a232f;
+            --panel-soft: #202b38;
+            --text: #e9f0f7;
+            --muted: #9cb1c6;
+            --line: rgba(161, 194, 225, 0.2);
+            --highlight: #61c2ff;
+            --hot: #ff8f5a;
+            --ok: #6de3ab;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Noto Sans SC', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 10% 15%, rgba(97, 194, 255, 0.18), transparent 35%),
+                radial-gradient(circle at 88% 82%, rgba(255, 143, 90, 0.14), transparent 40%),
+                linear-gradient(160deg, #0d1117 0%, #111925 46%, #1a1210 100%);
+            min-height: 100vh;
+        }
+
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+            background: rgba(11, 17, 25, 0.8);
+            border-bottom: 1px solid var(--line);
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .brand-title {
+            font-family: 'Antonio', sans-serif;
+            letter-spacing: 1px;
+            font-size: 30px;
+            color: #9fd9ff;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #d5eaff;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(151, 205, 255, 0.4);
+            background: #0d141f;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #bde2ff;
+            border: 1px solid rgba(144, 195, 243, 0.4);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(97, 194, 255, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover { transform: translateY(-1px); background: rgba(97, 194, 255, 0.18); }
+
+        .layout {
+            max-width: 1180px;
+            margin: 24px auto;
+            padding: 0 16px 28px;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: linear-gradient(160deg, rgba(32, 43, 56, 0.88), rgba(25, 33, 45, 0.9));
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+        }
+
+        .composer { padding: 16px; }
+        .card-title { margin: 0 0 12px; font-size: 18px; color: #d5ebff; }
+
+        .composer-text {
+            width: 100%;
+            min-height: 130px;
+            border: 1px solid rgba(136, 186, 232, 0.35);
+            border-radius: 14px;
+            background: rgba(11, 20, 31, 0.85);
+            color: #eaf5ff;
+            resize: vertical;
+            padding: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .composer-text:focus { border-color: var(--highlight); box-shadow: 0 0 0 3px rgba(97, 194, 255, 0.16); }
+
+        .composer-actions {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .file-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px dashed rgba(164, 206, 242, 0.45);
+            color: #cdeaff;
+            background: rgba(97, 194, 255, 0.08);
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .publish-btn {
+            border: 1px solid rgba(255, 143, 90, 0.45);
+            color: #ffe6db;
+            background: linear-gradient(120deg, rgba(255, 143, 90, 0.42), rgba(230, 92, 64, 0.36));
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .preview-list {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .preview-thumb {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            border: 1px solid rgba(146, 194, 236, 0.26);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: zoom-in;
+        }
+
+        .preview-list img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .preview-item {
+            position: relative;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tips {
+            margin-top: 14px;
+            padding: 11px;
+            border: 1px solid rgba(109, 227, 171, 0.28);
+            background: rgba(109, 227, 171, 0.08);
+            border-radius: 12px;
+            font-size: 12px;
+            color: #bdeed6;
+        }
+
+        .feed-wrap { display: grid; gap: 14px; }
+
+        .post {
+            padding: 16px;
+            animation: fadeUp 0.34s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .post-head-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* .post-tool {
+            position: relative;
+        }
+
+        .tool-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            border: 1px solid rgba(153, 196, 233, 0.34);
+            background: rgba(93, 142, 189, 0.14);
+            color: #d5ebff;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        } */
+
+        /* 帖子右上角操作按钮 */
+.post-tool {
+  
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.tool-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none; /* 去掉边框 */
+    background: transparent; /* 默认透明 */
+    color: var(--muted); /* 使用静默颜色 */
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tool-btn:hover {
+    background: rgba(153, 196, 233, 0.15); /* 悬停时淡淡的高亮 */
+    color: var(--highlight);
+}
+
+
+
+        .tool-menu {
+            position: absolute;
+            right: 0;
+            top: 34px;
+            min-width: 112px;
+            background: rgba(16, 25, 36, 0.96);
+            border: 1px solid rgba(154, 196, 232, 0.35);
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+            z-index: 5;
+        }
+
+        .tool-menu.open {
+            display: block;
+        }
+
+        .tool-menu button {
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: transparent;
+            color: #dbefff;
+            padding: 8px 10px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .tool-menu button:hover {
+            background: rgba(97, 194, 255, 0.14);
+        }
+
+        .post-meta strong { font-size: 15px; color: #eff7ff; }
+        .post-meta span { display: block; color: var(--muted); font-size: 12px; }
+
+        .post-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #deecf8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .post-images {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .post-images.single {
+            grid-template-columns: minmax(0, 420px);
+        }
+
+        .post-media-item {
+            border: 1px solid rgba(152, 194, 230, 0.26);
+            border-radius: 12px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+            padding: 0;
+        }
+
+        .post-images.single .post-media-item {
+            aspect-ratio: auto;
+            max-height: 560px;
+        }
+
+        .post-images img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .post-images.single img {
+            height: auto;
+            max-height: 560px;
+        }
+
+        .post-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding-top: 6px;
+        }
+
+        .action-btn {
+            border: 1px solid rgba(153, 196, 233, 0.3);
+            color: #d8ecff;
+            background: rgba(94, 145, 193, 0.11);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .action-btn:hover {
+            border-color: rgba(153, 196, 233, 0.56);
+            background: rgba(94, 145, 193, 0.2);
+        }
+
+        .action-btn.liked {
+            border-color: rgba(255, 143, 90, 0.5);
+            background: rgba(255, 143, 90, 0.18);
+            color: #ffd8c7;
+        }
+
+        .like-users {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #b8d7f3;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+
+
+
+
+
+
+/* --- 评论区主容器 --- */
+        .comment-box {
+            margin-top: 16px; /* 与上方正文拉开一点呼吸感 */
+            border-top: 1px solid rgba(167, 200, 229, 0.16);
+            padding-top: 16px;
+            display: flex; 
+            flex-direction: column;
+            gap: 12px; /* 评论卡片之间的间距，从 8px 改为 12px，不拥挤 */
+        }
+
+        /* --- 单条评论卡片 --- */
+        .comment-item {
+            padding: 14px 16px; /* 四周留白加大，比例更协调 */
+            border-radius: 10px;
+            border: 1px solid rgba(153, 194, 228, 0.2);
+            background: rgba(23, 34, 47, 0.7);
+            font-size: 13px;
+            line-height: 1.6; /* 提高行高，让多行文字阅读更舒适 */
+        }
+
+        /* --- 评论头部（包含头像、名字、右侧按钮） --- */
+        .comment-head {
+            /* 坚决去掉负边距！使用标准的 flex 对齐 */
+            display: flex;
+            align-items: center; /* 保证头像、文字、按钮在同一水平线上 */
+            justify-content: space-between;
+            margin-bottom: 8px; /* 头部与下方正文的间距 */
+        }
+
+        /* 保证左侧信息区（头像+昵称+时间）内部元素也居中 */
+        .comment-head-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- 昵称与时间排版 --- */
+        .comment-item strong { 
+            color: #d6ebff; 
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .comment-item .time { 
+            color: #8fa6bc; 
+            font-size: 12px; /* 时间字号略小，拉开层级 */
+            margin-left: 4px; 
+        }
+
+        /* --- 右侧工具栏容器 --- */
+        .comment-tool {
+            position: relative;
+            display: flex;
+            align-items: center;
+            /* 去掉原来硬凑的 margin-top: 11px */
+        }
+
+        /* --- 操作按钮（回复/删除） --- */
+        .comment-tool-btn {
+            border: none;
+            background: transparent;
+            color: #8fa6bc; /* 默认暗色 */
+            border-radius: 6px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px; /* 图标稍微大一点点 */
+            transition: all 0.2s ease;
+            padding: 0;
+        }
+
+        .comment-tool-btn:hover {
+            background: rgba(153, 196, 233, 0.15);
+            color: #58a6ff; /* hover 亮色高亮 */
+        }
+
+        /* --- 评论正文 --- */
+        .comment-content {
+            /* 去掉负边距！ */
+            color: #deecf8;
+            word-break: break-word; /* 防止长英文或链接把卡片撑破 */
+            margin-top: 0;
+        }
+
+        /* --- 下拉菜单 --- */
+        .comment-tool-menu {
+            position: absolute;
+            right: 0;
+            top: 34px; /* 按钮高度28，往下稍微留点空隙 */
+            min-width: 100px;
+            background: rgba(16, 25, 36, 0.96);
+            border: 1px solid rgba(154, 196, 232, 0.35);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); /* 加一层阴影，更有浮起感 */
+            overflow: hidden;
+            display: none;
+            z-index: 10;
+        }
+
+        .comment-tool-menu.open {
+            display: block;
+        }
+
+        .comment-tool-menu button {
+            width: 100%;
+            border: none;
+            text-align: left;
+            background: transparent;
+            color: #dbefff;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .comment-tool-menu button:hover {
+            background: rgba(97, 194, 255, 0.14);
+        }
+
+        /* --- 底部输入框容器 --- */
+        .comment-input-row {
+            display: flex;
+            gap: 12px; /* 和上方评论卡片之间的呼吸间距保持一致 */
+            margin-top: 8px;
+            align-items: stretch; /* 保证输入框和右边的按钮等高对齐 */
+        }
+
+        /* --- 输入框本体（让它伪装成和评论卡片一样的 UI 语言） --- */
+        .comment-input-row input,
+        .comment-input-row textarea {
+            flex: 1; /* 撑满左侧剩余空间 */
+            
+            /* 【关键1：材质统一】使用和上方 .comment-item 完全一样的背景和边框 */
+            background: rgba(23, 34, 47, 0.7); 
+            border: 1px solid rgba(153, 194, 228, 0.2); 
+            border-radius: 10px; /* 圆角也保持 10px 完全一致 */
+            
+            /* 【关键2：基线对齐】左右 padding 设为 16px，与上方卡片的 padding 保持一致，这样里面的字就会绝对垂直对齐！ */
+            padding: 10px 16px; 
+            
+            color: #deecf8;
+            font-size: 13px;
+            font-family: inherit;
+            min-height: 40px; /* 撑高一点，显得大方，不干瘪 */
+            box-sizing: border-box; 
+            outline: none;
+            resize: none; /* 如果是用 textarea 实现的，禁止拖拽破坏排版 */
+            transition: all 0.2s ease;
+        }
+
+        /* --- 输入框聚焦高亮状态 --- */
+        .comment-input-row input:focus,
+        .comment-input-row textarea:focus {
+            border-color: rgba(88, 166, 255, 0.5); /* 聚焦时外框发蓝光 */
+            background: rgba(23, 34, 47, 0.95);
+        }
+
+        /* --- 提示文字颜色微调 --- */
+        .comment-input-row input::placeholder,
+        .comment-input-row textarea::placeholder {
+            color: #8fa6bc;
+        }
+
+        /* --- 发送按钮本体优化 --- */
+        .comment-input-row button {
+            background: rgba(46, 160, 67, 0.15); /* 幽灵绿色背景，不抢风头 */
+            color: #3fb950;
+            border: 1px solid rgba(63, 185, 80, 0.3);
+            
+            border-radius: 10px; /* 【关键】按钮圆角也统一成 10px */
+            padding: 0 24px; /* 按钮稍微宽一点显得稳重 */
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap; /* 防止文字换行 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- 发送按钮悬停状态 --- */
+        .comment-input-row button:hover {
+            background: rgba(46, 160, 67, 0.25);
+            border-color: rgba(63, 185, 80, 0.7);
+            color: #56d364;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+        
+
+        .reply-target {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border: 1px solid rgba(145, 192, 231, 0.26);
+            border-radius: 10px;
+            padding: 6px 8px;
+            background: rgba(31, 44, 58, 0.68);
+            color: #cbe4fb;
+            font-size: 12px;
+        }
+
+        .reply-target button {
+            border: 1px solid rgba(153, 196, 233, 0.32);
+            border-radius: 8px;
+            background: rgba(94, 145, 193, 0.15);
+            color: #d9edff;
+            font-size: 11px;
+            padding: 3px 7px;
+            cursor: pointer;
+        }
+
+        .comment-reply-link {
+            color: #9fcfff;
+            font-size: 12px;
+            margin-left: 6px;
+        }
+
+        .comment-input {
+            flex: 1;
+            border: 1px solid rgba(140, 185, 225, 0.35);
+            border-radius: 10px;
+            background: rgba(12, 19, 30, 0.9);
+            color: #e4f2ff;
+            font-size: 13px;
+            padding: 8px 10px;
+            outline: none;
+        }
+
+        .comment-send {
+            border: 1px solid rgba(109, 227, 171, 0.45);
+            background: rgba(109, 227, 171, 0.18);
+            color: #d5ffe9;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 8px 11px;
+            cursor: pointer;
+        }
+
+
+
+
+
+
+        .load-more {
+            margin: 8px auto 16px;
+            display: block;
+            border: 1px solid rgba(151, 200, 241, 0.45);
+            background: rgba(97, 194, 255, 0.12);
+            color: #dcf0ff;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .empty, .status {
+            text-align: center;
+            color: #a8bfda;
+            font-size: 14px;
+            padding: 20px;
+        }
+
+        .modal-mask {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 10, 16, 0.82);
+            backdrop-filter: blur(6px);
+            padding: 18px;
+        }
+
+        .modal-mask.open {
+            display: flex;
+        }
+
+        .image-viewer {
+            width: min(92vw, 1300px);
+            height: min(90vh, 900px);
+            border: 1px solid rgba(152, 196, 234, 0.38);
+            border-radius: 14px;
+            background: rgba(8, 13, 22, 0.96);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .image-viewer img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .image-viewer-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            border: 1px solid rgba(170, 209, 243, 0.5);
+            background: rgba(94, 145, 193, 0.2);
+            color: #e4f2ff;
+            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .edit-modal {
+            width: min(880px, 96vw);
+            max-height: 90vh;
+            overflow: auto;
+            border-radius: 16px;
+            border: 1px solid rgba(166, 208, 241, 0.36);
+            background: linear-gradient(150deg, rgba(22, 33, 46, 0.97), rgba(14, 22, 34, 0.98));
+            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+            padding: 14px;
+        }
+
+        .edit-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .edit-title {
+            margin: 0;
+            font-size: 19px;
+            color: #d9edff;
+        }
+
+        .edit-close {
+            border: 1px solid rgba(170, 209, 243, 0.5);
+            background: rgba(94, 145, 193, 0.2);
+            color: #e4f2ff;
+            border-radius: 10px;
+            width: 32px;
+            height: 32px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .edit-text {
+            width: 100%;
+            min-height: 140px;
+            resize: vertical;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 195, 234, 0.32);
+            background: rgba(6, 13, 23, 0.9);
+            color: #e8f4ff;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .edit-image-grid {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .edit-image-item {
+            border: 1px solid rgba(148, 195, 234, 0.28);
+            border-radius: 10px;
+            padding: 6px;
+            background: rgba(8, 14, 22, 0.68);
+            position: relative;
+        }
+
+        .edit-image-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: rgba(3, 8, 14, 0.8);
+        }
+
+        .edit-image-item.removed {
+            opacity: 0.42;
+            border-style: dashed;
+        }
+
+        .edit-img-toggle {
+            margin-top: 6px;
+            width: 100%;
+            border: 1px solid rgba(148, 195, 234, 0.3);
+            border-radius: 8px;
+            background: rgba(94, 145, 193, 0.12);
+            color: #dff1ff;
+            font-size: 12px;
+            padding: 5px 6px;
+            cursor: pointer;
+        }
+
+        .edit-actions {
+            margin-top: 12px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .edit-save {
+            border: 1px solid rgba(108, 225, 170, 0.52);
+            border-radius: 10px;
+            background: rgba(108, 225, 170, 0.2);
+            color: #d8ffee;
+            font-weight: 800;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        .edit-cancel {
+            border: 1px solid rgba(154, 199, 235, 0.45);
+            border-radius: 10px;
+            background: rgba(94, 145, 193, 0.12);
+            color: #ddf0ff;
+            font-weight: 700;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        .music-widget {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            width: 232px;
+            max-width: calc(100vw - 28px);
+            z-index: 10020;
+            border: 1px solid rgba(110, 186, 255, 0.42);
+            border-radius: 16px;
+            background: linear-gradient(160deg, rgba(9, 18, 30, 0.92), rgba(6, 12, 22, 0.92));
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(140, 205, 255, 0.08);
+            overflow: hidden;
+            transition: width 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+            backdrop-filter: blur(6px);
+        }
+
+        .music-widget.is-expanded {
+            width: 274px;
+        }
+
+        .music-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(88, 166, 255, 0.18);
+        }
+
+        .music-title {
+            font-size: 12px;
+            color: #9ecaff;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .music-toggle {
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 11px;
+            background: rgba(88, 166, 255, 0.14);
+            color: #d9ebff;
+            cursor: pointer;
+        }
+
+        .music-body {
+            padding: 10px 12px 12px;
+            display: grid;
+            gap: 7px;
+        }
+
+        .music-track {
+            color: #dbeaff;
+            font-size: 11px;
+            min-height: 18px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .music-viz-wrap {
+            border: 1px solid rgba(106, 175, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(8, 15, 26, 0.75);
+            padding: 3px 6px;
+        }
+
+        .music-viz {
+            width: 100%;
+            height: 28px;
+            display: block;
+        }
+
+        .music-select {
+            width: 100%;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 6px 9px;
+            background: #0d1117;
+            color: #c9d1d9;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .music-progress-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .music-progress {
+            flex: 1;
+            accent-color: #7fc8ff;
+        }
+
+        .music-time {
+            min-width: 72px;
+            text-align: right;
+            color: #8fb4d6;
+            font-size: 10px;
+            letter-spacing: 0.2px;
+        }
+
+        .music-btn {
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            border-radius: 8px;
+            background: rgba(88, 166, 255, 0.16);
+            color: #d9ebff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 8px;
+            cursor: pointer;
+        }
+
+        .music-volume {
+            flex: 1;
+            accent-color: #58a6ff;
+        }
+
+        .music-status {
+            color: #89a7c5;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 1fr; }
+            .composer { order: 0; }
+            .preview-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .post-images { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .post-images.single { grid-template-columns: minmax(0, 100%); }
+        }
+    </style>
+</head>
+
+
+<body>
+    <nav class="nav">
+        <div class="brand">
+            <span class="brand-title">第谷社区</span>
+            <span class="brand-sub">PK 之外，聊思路、发图、交朋友</span>
+        </div>
+        <div class="nav-right">
+            <span class="nav-user">
+                <img class="avatar" src="{{ current_user.display_avatar }}" onerror="this.onerror=null;this.src='{{ current_user.fallback_avatar }}';" alt="avatar">
+                <span>{{ current_user.display_name }}</span>
+            </span>
+            <a class="nav-link" href="{{ url_for('home') }}">返回题库</a>
+        </div>
+    </nav>
+
+    <main class="layout">
+        <section class="card composer">
+            <h2 class="card-title">发布动态</h2>
+            <textarea id="composer-text" class="composer-text" placeholder="世界也许复杂，生活兴许困顿，但朋友你的感受，表达，观察正在让这个世界拥有生机，让未来涌现更多可能。你的声音值得让世界听见，你的精彩值得更多人的见证，不要让声音走失在潮流中！"></textarea>
+            <div class="composer-actions">
+                <label class="file-btn" for="composer-images">上传图片</label>
+                <input id="composer-images" type="file" accept="image/*" multiple style="display:none;">
+                <button id="publish-btn" class="publish-btn" type="button">发布到第谷社区</button>
+            </div>
+            <div id="preview-list" class="preview-list"></div>
+            <div class="tips">支持图文混发与 Ctrl+V 粘贴图片，最多 9 张图片。</div>
+        </section>
+
+        <section>
+            <div id="feed" class="feed-wrap"></div>
+            <div id="feed-status" class="status" style="display:none;"></div>
+            <button id="load-more" class="load-more" type="button" style="display:none;">加载更多</button>
+        </section>
+    </main>
+
+    <div id="image-preview-mask" class="modal-mask">
+        <div class="image-viewer">
+            <button class="image-viewer-close" type="button" data-action="close-image-preview">×</button>
+            <img id="image-preview-target" alt="preview">
+        </div>
+    </div>
+
+    <div id="post-edit-mask" class="modal-mask">
+        <div class="edit-modal">
+            <div class="edit-head">
+                <h3 class="edit-title">编辑帖子</h3>
+                <button class="edit-close" type="button" data-action="close-edit-modal">×</button>
+            </div>
+            <textarea id="edit-post-text" class="edit-text" placeholder="写点什么..."></textarea>
+            <div class="composer-actions" style="margin-top:10px;">
+                <label class="file-btn" for="edit-post-images">新增图片</label>
+                <input id="edit-post-images" type="file" accept="image/*" multiple style="display:none;">
+            </div>
+            <div id="edit-post-image-grid" class="edit-image-grid"></div>
+            <div class="edit-actions">
+                <button class="edit-cancel" type="button" data-action="close-edit-modal">取消</button>
+                <button id="edit-post-save" class="edit-save" type="button">保存修改</button>
+            </div>
+        </div>
+    </div>
+
+    <section class="music-widget" id="music-widget">
+        <div class="music-head">
+            <span class="music-title">音乐播放器</span>
+            <button type="button" class="music-toggle" id="music-toggle">展开</button>
+        </div>
+        <div class="music-body" id="music-body" style="display:none;">
+            <div class="music-track" id="music-track">未播放</div>
+            <div class="music-viz-wrap"><canvas id="music-viz" class="music-viz" width="248" height="28"></canvas></div>
+            <select id="music-select" class="music-select"></select>
+            <div class="music-progress-row">
+                <input type="range" id="music-progress" class="music-progress" min="0" max="1000" step="1" value="0">
+                <span class="music-time" id="music-time">00:00 / 00:00</span>
+            </div>
+            <div class="music-controls">
+                <button type="button" class="music-btn" id="music-play">播放</button>
+                <button type="button" class="music-btn" id="music-next">下一首</button>
+                <input type="range" id="music-volume" class="music-volume" min="0" max="1" step="0.05" value="0.6">
+            </div>
+            <div class="music-status" id="music-status">待机中</div>
+        </div>
+        <audio id="music-audio" preload="none"></audio>
+    </section>
+
+    <script>
+        const feedEl = document.getElementById('feed');
+        const statusEl = document.getElementById('feed-status');
+        const loadMoreBtn = document.getElementById('load-more');
+        const publishBtn = document.getElementById('publish-btn');
+        const textEl = document.getElementById('composer-text');
+        const imageInputEl = document.getElementById('composer-images');
+        const previewListEl = document.getElementById('preview-list');
+        const currentUserId = "{{ current_user.id }}";
+
+        const imagePreviewMask = document.getElementById('image-preview-mask');
+        const imagePreviewTarget = document.getElementById('image-preview-target');
+        const postEditMask = document.getElementById('post-edit-mask');
+        const editPostText = document.getElementById('edit-post-text');
+        const editPostImagesInput = document.getElementById('edit-post-images');
+        const editPostImageGrid = document.getElementById('edit-post-image-grid');
+        const editPostSaveBtn = document.getElementById('edit-post-save');
+
+        let page = 1;
+        let hasNext = true;
+        let loading = false;
+        let selectedImages = [];
+
+        let editingPostCard = null;
+        let editExistingImages = [];
+        let editNewImages = [];
+
+        function escapeHtml(raw) {
+            return String(raw || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function normalizeImagePath(url) {
+            try {
+                return new URL(url, window.location.origin).pathname;
+            } catch (_e) {
+                return url;
+            }
+        }
+
+        function setStatus(msg) {
+            statusEl.style.display = msg ? 'block' : 'none';
+            statusEl.textContent = msg || '';
+        }
+
+        function renderImagePreview() {
+            previewListEl.innerHTML = '';
+            selectedImages.forEach((file, index) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'preview-item';
+
+                const thumb = document.createElement('div');
+                thumb.className = 'preview-thumb';
+
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.addEventListener('click', () => openImagePreview(img.src));
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'preview-remove';
+                btn.textContent = '×';
+                btn.onclick = () => {
+                    selectedImages.splice(index, 1);
+                    renderImagePreview();
+                };
+
+                thumb.appendChild(img);
+                wrap.appendChild(thumb);
+                wrap.appendChild(btn);
+                previewListEl.appendChild(wrap);
+            });
+        }
+
+        function addImages(files) {
+            const imageFiles = (files || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+            for (const file of imageFiles) {
+                if (selectedImages.length >= 9) break;
+                if (file.size > 8 * 1024 * 1024) {
+                    setStatus(`图片 ${file.name} 超过 8MB，已跳过。`);
+                    continue;
+                }
+                selectedImages.push(file);
+            }
+            renderImagePreview();
+        }
+
+        function addEditImages(files) {
+            const imageFiles = (files || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+            for (const file of imageFiles) {
+                const existingKeptCount = editExistingImages.filter((x) => !x.removed).length;
+                if (existingKeptCount + editNewImages.length >= 9) break;
+                if (file.size > 8 * 1024 * 1024) {
+                    setStatus(`图片 ${file.name} 超过 8MB，已跳过。`);
+                    continue;
+                }
+                editNewImages.push(file);
+            }
+            renderEditImageGrid();
+        }
+
+        function renderLikeUsers(users) {
+            const names = (users || []).map((u) => escapeHtml(u.display_name)).join('、');
+            if (!names) return '';
+            return `<div class="like-users">👍 ${names}</div>`;
+        }
+
+        function renderCommentMarkup(comment) {
+            return `
+                <div class="comment-item" data-comment-id="${comment.id}">
+                    <div class="comment-head">
+                        <div>
+                            <strong>${escapeHtml(comment.user.display_name)}</strong>
+                            
+                            <span class="time">${new Date(comment.created_at + 'Z').toLocaleString('zh-CN', {hour12:false})}</span>
+                            ${comment.reply_to_user ? `<span class="comment-reply-link">回复 ${escapeHtml(comment.reply_to_user.display_name)}</span>` : ''}
+                        </div>
+                        <div>
+                            <button class="comment-tool-btn" type="button" data-action="reply-comment" data-reply-comment-id="${comment.id}" data-reply-user-id="${comment.user.id}" data-reply-user-name="${escapeHtml(comment.user.display_name)}">↩</button>
+                            ${comment.can_manage ? `
+                            <div class="comment-tool">
+                                <button class="comment-tool-btn" type="button" data-action="toggle-comment-menu">···</button>
+                                <div class="comment-tool-menu" data-role="comment-tool-menu">
+                                    <button type="button" data-action="edit-comment">编辑</button>
+                                    <button type="button" data-action="delete-comment">删除</button>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="comment-content">${escapeHtml(comment.content)}</div>
+                </div>
+            `;
+        }
+
+        function setReplyTarget(card, commentId, userId, userName) {
+            const input = card.querySelector('.comment-input');
+            const target = card.querySelector('[data-role="reply-target"]');
+            if (!input || !target) return;
+            input.dataset.replyCommentId = String(commentId || '');
+            input.dataset.replyUserId = String(userId || '');
+            target.style.display = 'flex';
+            target.querySelector('[data-role="reply-text"]').textContent = `回复 ${userName}`;
+            input.placeholder = `回复 ${userName}...`;
+            input.focus();
+        }
+
+        function clearReplyTarget(card) {
+            const input = card.querySelector('.comment-input');
+            const target = card.querySelector('[data-role="reply-target"]');
+            if (!input || !target) return;
+            delete input.dataset.replyCommentId;
+            delete input.dataset.replyUserId;
+            target.style.display = 'none';
+            input.placeholder = '写下你的看法...';
+        }
+
+        function createPostElement(post) {
+            const card = document.createElement('article');
+            card.className = 'card post';
+            card.dataset.postId = post.id;
+            card.dataset.ownerId = post.user.id;
+            const images = post.images || [];
+            const imageHtml = images.map((url) => (
+                `<div class="post-media-item" data-action="preview-image" data-preview-src="${escapeHtml(url)}"><img src="${escapeHtml(url)}" alt="post-image"></div>`
+            )).join('');
+
+            const commentHtml = (post.comments || []).map((comment) => renderCommentMarkup(comment)).join('');
+            const canManagePost = !!post.can_manage || !!post.is_owner || (post.user.id === currentUserId);
+
+            card.innerHTML = `
+                <div class="post-head">
+                    <div class="post-head-main">
+                        <img class="avatar" src="${escapeHtml(post.user.avatar_url)}" alt="avatar">
+                        <div class="post-meta">
+                            <strong>${escapeHtml(post.user.display_name)}</strong>
+                            
+                            <span>${new Date(post.created_at + 'Z').toLocaleString('zh-CN', {hour12:false})}</span>
+                        </div>
+                    </div>
+                    ${canManagePost ? `
+                        <div class="post-tool">
+                            <button class="tool-btn" type="button" data-action="toggle-menu">···</button>
+                            <div class="tool-menu" data-role="tool-menu">
+                                <button type="button" data-action="edit-post">编辑</button>
+                                <button type="button" data-action="delete-post">删除</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="post-content">${escapeHtml(post.content)}</div>
+                ${imageHtml ? `<div class="post-images ${images.length === 1 ? 'single' : ''}">${imageHtml}</div>` : ''}
+                ${renderLikeUsers(post.like_users || [])}
+                <div class="post-actions">
+                    <button class="action-btn ${post.liked ? 'liked' : ''}" data-action="like">👍 点赞 ${post.like_count || 0}</button>
+                    <button class="action-btn" data-action="focus-comment">💬 评论 ${post.comment_count || 0}</button>
+                </div>
+                <div class="comment-box">
+                    <div class="comment-list">${commentHtml}</div>
+                    <div class="reply-target" data-role="reply-target"><span data-role="reply-text"></span><button type="button" data-action="cancel-reply">取消</button></div>
+                    <div class="comment-input-row">
+                        <input class="comment-input" placeholder="写下你的看法..." maxlength="1000">
+                        <button class="comment-send" data-action="send-comment">发送</button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function updatePostElement(oldCard, post) {
+            const newCard = createPostElement(post);
+            oldCard.replaceWith(newCard);
+            return newCard;
+        }
+
+        function renderPost(post, append = true) {
+            const card = createPostElement(post);
+            if (append) feedEl.appendChild(card);
+            else feedEl.prepend(card);
+        }
+
+        function openImagePreview(src) {
+            imagePreviewTarget.src = src;
+            imagePreviewMask.classList.add('open');
+        }
+
+        function closeImagePreview() {
+            imagePreviewMask.classList.remove('open');
+            imagePreviewTarget.src = '';
+        }
+
+        function renderEditImageGrid() {
+            const parts = [];
+            editExistingImages.forEach((img, idx) => {
+                parts.push(`
+                    <div class="edit-image-item ${img.removed ? 'removed' : ''}" data-edit-existing-index="${idx}">
+                        <img src="${escapeHtml(img.url)}" alt="existing-image">
+                        <button class="edit-img-toggle" type="button" data-action="toggle-existing-image">${img.removed ? '恢复图片' : '移除图片'}</button>
+                    </div>
+                `);
+            });
+
+            editNewImages.forEach((file, idx) => {
+                const blobUrl = URL.createObjectURL(file);
+                parts.push(`
+                    <div class="edit-image-item" data-edit-new-index="${idx}">
+                        <img src="${escapeHtml(blobUrl)}" alt="new-image">
+                        <button class="edit-img-toggle" type="button" data-action="remove-new-image">移除新增</button>
+                    </div>
+                `);
+            });
+
+            editPostImageGrid.innerHTML = parts.join('');
+            editPostImageGrid.querySelectorAll('img').forEach((img) => {
+                if (img.src.startsWith('blob:')) {
+                    img.onload = () => URL.revokeObjectURL(img.src);
+                }
+            });
+        }
+
+        function openEditModal(card) {
+            editingPostCard = card;
+            editPostText.value = (card.querySelector('.post-content')?.textContent || '').trim();
+            const existingUrls = Array.from(card.querySelectorAll('.post-images img')).map((img) => normalizeImagePath(img.src));
+            editExistingImages = existingUrls.map((url) => ({ url, removed: false }));
+            editNewImages = [];
+            renderEditImageGrid();
+            postEditMask.classList.add('open');
+        }
+
+        function closeEditModal() {
+            postEditMask.classList.remove('open');
+            editingPostCard = null;
+            editExistingImages = [];
+            editNewImages = [];
+            editPostImagesInput.value = '';
+        }
+
+        async function savePostEdit() {
+            if (!editingPostCard) return;
+            const postId = editingPostCard.dataset.postId;
+            const formData = new FormData();
+            formData.append('content', editPostText.value.trim());
+
+            editExistingImages
+                .filter((img) => !img.removed)
+                .forEach((img) => formData.append('keep_images', img.url));
+
+            editNewImages.forEach((file) => formData.append('images', file));
+
+            editPostSaveBtn.disabled = true;
+            editPostSaveBtn.textContent = '保存中...';
+            try {
+                const res = await fetch(`/api/community/post/${postId}/edit`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '保存失败');
+                    return;
+                }
+                editingPostCard = updatePostElement(editingPostCard, data.post);
+                closeEditModal();
+                setStatus('帖子已更新。');
+            } catch (err) {
+                setStatus(`保存失败: ${err}`);
+            } finally {
+                editPostSaveBtn.disabled = false;
+                editPostSaveBtn.textContent = '保存修改';
+            }
+        }
+
+        async function fetchFeed() {
+            if (loading || !hasNext) return;
+            loading = true;
+            setStatus('加载中...');
+            try {
+                const res = await fetch(`/api/community/feed?page=${page}&per_page=10`);
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '加载失败');
+                    return;
+                }
+                const posts = data.posts || [];
+                if (!posts.length && page === 1) {
+                    feedEl.innerHTML = '<div class="card empty">还没有帖子，发第一条吧。</div>';
+                } else {
+                    if (page === 1) feedEl.innerHTML = '';
+                    posts.forEach((post) => renderPost(post, true));
+                }
+                hasNext = !!data.has_next;
+                loadMoreBtn.style.display = hasNext ? 'block' : 'none';
+                if (hasNext) page += 1;
+                setStatus('');
+            } catch (err) {
+                setStatus(`加载失败: ${err}`);
+            } finally {
+                loading = false;
+            }
+        }
+
+        async function publishPost() {
+            const content = textEl.value.trim();
+            if (!content && selectedImages.length === 0) {
+                setStatus('请至少输入文字或上传一张图片。');
+                return;
+            }
+            const formData = new FormData();
+            formData.append('content', content);
+            selectedImages.slice(0, 9).forEach((file) => formData.append('images', file));
+
+            publishBtn.disabled = true;
+            publishBtn.textContent = '发布中...';
+            try {
+                const res = await fetch('/api/community/post', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '发布失败');
+                    return;
+                }
+                if (feedEl.querySelector('.empty')) feedEl.innerHTML = '';
+                renderPost(data.post, false);
+                textEl.value = '';
+                selectedImages = [];
+                imageInputEl.value = '';
+                previewListEl.innerHTML = '';
+                setStatus('发布成功。');
+            } catch (err) {
+                setStatus(`发布失败: ${err}`);
+            } finally {
+                publishBtn.disabled = false;
+                publishBtn.textContent = '发布到第谷社区';
+            }
+        }
+
+        async function toggleLike(card) {
+            const postId = card.dataset.postId;
+            const btn = card.querySelector('[data-action="like"]');
+            const oldLikeRow = card.querySelector('.like-users');
+            try {
+                const res = await fetch(`/api/community/post/${postId}/like`, { method: 'POST' });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '点赞失败');
+                    return;
+                }
+                btn.classList.toggle('liked', !!data.liked);
+                btn.textContent = `👍 点赞 ${data.like_count || 0}`;
+                if (oldLikeRow) oldLikeRow.remove();
+                const likeHtml = renderLikeUsers(data.like_users || []);
+                if (likeHtml) card.querySelector('.post-actions').insertAdjacentHTML('beforebegin', likeHtml);
+            } catch (err) {
+                setStatus(`点赞失败: ${err}`);
+            }
+        }
+
+        async function sendComment(card) {
+            const postId = card.dataset.postId;
+            const input = card.querySelector('.comment-input');
+            const list = card.querySelector('.comment-list');
+            const commentBtn = card.querySelector('[data-action="focus-comment"]');
+            const content = (input.value || '').trim();
+            const replyToCommentId = input.dataset.replyCommentId || null;
+            if (!content) return;
+
+            try {
+                const res = await fetch(`/api/community/post/${postId}/comment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content,
+                        reply_to_comment_id: replyToCommentId,
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '评论失败');
+                    return;
+                }
+                list.insertAdjacentHTML('beforeend', renderCommentMarkup(data.comment));
+                commentBtn.textContent = `💬 评论 ${data.comment_count || 0}`;
+                input.value = '';
+                clearReplyTarget(card);
+            } catch (err) {
+                setStatus(`评论失败: ${err}`);
+            }
+        }
+
+        async function editComment(commentItem) {
+            const commentId = commentItem.dataset.commentId;
+            const oldContent = commentItem.querySelector('.comment-content')?.textContent || '';
+            const nextContent = window.prompt('编辑评论：', oldContent);
+            if (nextContent === null) return;
+
+            try {
+                const res = await fetch(`/api/community/comment/${commentId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: nextContent })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '编辑评论失败');
+                    return;
+                }
+                const contentEl = commentItem.querySelector('.comment-content');
+                if (contentEl) contentEl.textContent = data.comment.content;
+                setStatus('评论已更新。');
+            } catch (err) {
+                setStatus(`编辑评论失败: ${err}`);
+            }
+        }
+
+        async function deleteComment(commentItem) {
+            const commentId = commentItem.dataset.commentId;
+            if (!window.confirm('确认删除该评论吗？')) return;
+            const card = commentItem.closest('.post');
+            const commentBtn = card ? card.querySelector('[data-action="focus-comment"]') : null;
+
+            try {
+                const res = await fetch(`/api/community/comment/${commentId}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '删除评论失败');
+                    return;
+                }
+                commentItem.remove();
+                if (commentBtn) {
+                    commentBtn.textContent = `💬 评论 ${data.comment_count || 0}`;
+                }
+                setStatus('评论已删除。');
+            } catch (err) {
+                setStatus(`删除评论失败: ${err}`);
+            }
+        }
+
+        async function deletePost(card) {
+            const postId = card.dataset.postId;
+            if (!window.confirm('确认删除这条帖子吗？删除后不可恢复。')) return;
+            try {
+                const res = await fetch(`/api/community/post/${postId}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!data.success) {
+                    setStatus(data.error || '删除失败');
+                    return;
+                }
+                card.remove();
+                if (!feedEl.querySelector('.post')) {
+                    feedEl.innerHTML = '<div class="card empty">还没有帖子，发第一条吧。</div>';
+                }
+                setStatus('帖子已删除。');
+            } catch (err) {
+                setStatus(`删除失败: ${err}`);
+            }
+        }
+
+        imageInputEl.addEventListener('change', () => {
+            addImages(Array.from(imageInputEl.files || []));
+            imageInputEl.value = '';
+        });
+
+        editPostImagesInput.addEventListener('change', () => {
+            addEditImages(Array.from(editPostImagesInput.files || []));
+            editPostImagesInput.value = '';
+        });
+
+        textEl.addEventListener('paste', (event) => {
+            const items = Array.from((event.clipboardData && event.clipboardData.items) || []);
+            const files = items.filter((i) => i.kind === 'file' && i.type.startsWith('image/')).map((i) => i.getAsFile()).filter(Boolean);
+            if (files.length > 0) {
+                event.preventDefault();
+                addImages(files);
+                setStatus('已从剪贴板添加图片。');
+            }
+        });
+
+        editPostText.addEventListener('paste', (event) => {
+            if (!postEditMask.classList.contains('open')) return;
+            const items = Array.from((event.clipboardData && event.clipboardData.items) || []);
+            const files = items.filter((i) => i.kind === 'file' && i.type.startsWith('image/')).map((i) => i.getAsFile()).filter(Boolean);
+            if (files.length > 0) {
+                event.preventDefault();
+                addEditImages(files);
+                setStatus('已从剪贴板添加到编辑区。');
+            }
+        });
+
+        publishBtn.addEventListener('click', publishPost);
+        loadMoreBtn.addEventListener('click', fetchFeed);
+        editPostSaveBtn.addEventListener('click', savePostEdit);
+
+        document.addEventListener('click', (event) => {
+            const actionTarget = event.target.closest('[data-action]');
+            if (!actionTarget) {
+                if (!event.target.closest('.post-tool')) {
+                    document.querySelectorAll('.tool-menu.open').forEach((m) => m.classList.remove('open'));
+                }
+                if (!event.target.closest('.comment-tool')) {
+                    document.querySelectorAll('.comment-tool-menu.open').forEach((m) => m.classList.remove('open'));
+                }
+                return;
+            }
+
+            const action = actionTarget.dataset.action;
+            const card = actionTarget.closest('.post');
+            const commentItem = actionTarget.closest('.comment-item');
+
+            if (action === 'preview-image') {
+                const src = actionTarget.dataset.previewSrc || actionTarget.querySelector('img')?.src;
+                if (src) openImagePreview(src);
+            } else if (action === 'close-image-preview') {
+                closeImagePreview();
+            } else if (action === 'close-edit-modal') {
+                closeEditModal();
+            } else if (action === 'like' && card) {
+                toggleLike(card);
+            } else if (action === 'focus-comment' && card) {
+                const input = card.querySelector('.comment-input');
+                if (input) input.focus();
+            } else if (action === 'send-comment' && card) {
+                sendComment(card);
+            } else if (action === 'reply-comment' && card) {
+                setReplyTarget(card, actionTarget.dataset.replyCommentId, actionTarget.dataset.replyUserId, actionTarget.dataset.replyUserName);
+            } else if (action === 'cancel-reply' && card) {
+                clearReplyTarget(card);
+            } else if (action === 'toggle-menu' && card) {
+                const menu = card.querySelector('[data-role="tool-menu"]');
+                if (!menu) return;
+                document.querySelectorAll('.tool-menu.open').forEach((m) => {
+                    if (m !== menu) m.classList.remove('open');
+                });
+                menu.classList.toggle('open');
+            } else if (action === 'edit-post' && card) {
+                card.querySelector('[data-role="tool-menu"]')?.classList.remove('open');
+                openEditModal(card);
+            } else if (action === 'delete-post' && card) {
+                card.querySelector('[data-role="tool-menu"]')?.classList.remove('open');
+                deletePost(card);
+            } else if (action === 'toggle-existing-image') {
+                const idx = Number(actionTarget.closest('[data-edit-existing-index]')?.dataset.editExistingIndex);
+                if (Number.isFinite(idx) && editExistingImages[idx]) {
+                    editExistingImages[idx].removed = !editExistingImages[idx].removed;
+                    renderEditImageGrid();
+                }
+            } else if (action === 'remove-new-image') {
+                const idx = Number(actionTarget.closest('[data-edit-new-index]')?.dataset.editNewIndex);
+                if (Number.isFinite(idx)) {
+                    editNewImages.splice(idx, 1);
+                    renderEditImageGrid();
+                }
+            } else if (action === 'toggle-comment-menu' && commentItem) {
+                const menu = commentItem.querySelector('[data-role="comment-tool-menu"]');
+                if (!menu) return;
+                document.querySelectorAll('.comment-tool-menu.open').forEach((m) => {
+                    if (m !== menu) m.classList.remove('open');
+                });
+                menu.classList.toggle('open');
+            } else if (action === 'edit-comment' && commentItem) {
+                commentItem.querySelector('[data-role="comment-tool-menu"]')?.classList.remove('open');
+                editComment(commentItem);
+            } else if (action === 'delete-comment' && commentItem) {
+                commentItem.querySelector('[data-role="comment-tool-menu"]')?.classList.remove('open');
+                deleteComment(commentItem);
+            }
+        });
+
+        feedEl.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey && event.target.classList.contains('comment-input')) {
+                event.preventDefault();
+                const card = event.target.closest('.post');
+                if (card) sendComment(card);
+            }
+        });
+
+        imagePreviewMask.addEventListener('click', (event) => {
+            if (event.target === imagePreviewMask) closeImagePreview();
+        });
+
+        postEditMask.addEventListener('click', (event) => {
+            if (event.target === postEditMask) closeEditModal();
+        });
+
+        fetchFeed();
+
+        (function initMusicPlayer() {
+            const widget = document.getElementById('music-widget');
+            const body = document.getElementById('music-body');
+            const toggle = document.getElementById('music-toggle');
+            const select = document.getElementById('music-select');
+            const playBtn = document.getElementById('music-play');
+            const nextBtn = document.getElementById('music-next');
+            const volume = document.getElementById('music-volume');
+            const progress = document.getElementById('music-progress');
+            const timeLabel = document.getElementById('music-time');
+            const trackLabel = document.getElementById('music-track');
+            const statusLabel = document.getElementById('music-status');
+            const audio = document.getElementById('music-audio');
+            const vizCanvas = document.getElementById('music-viz');
+            const mainContainer = document.querySelector('.layout');
+            const vizCtx = vizCanvas.getContext('2d');
+
+            let tracks = [];
+            let currentIndex = -1;
+            let isExpanded = false;
+            let audioCtx = null;
+            let analyser = null;
+            let sourceNode = null;
+            let vizFrame = null;
+            let freqData = null;
+            let isDraggingProgress = false;
+
+            function formatClock(sec) {
+                const t = Math.max(0, Math.floor(Number(sec || 0)));
+                const mm = String(Math.floor(t / 60)).padStart(2, '0');
+                const ss = String(t % 60).padStart(2, '0');
+                return `${mm}:${ss}`;
+            }
+
+            function updateProgressUI() {
+                const duration = Number(audio.duration || 0);
+                const current = Number(audio.currentTime || 0);
+                if (duration > 0) {
+                    if (!isDraggingProgress) {
+                        progress.value = String(Math.round((current / duration) * 1000));
+                    }
+                    timeLabel.textContent = `${formatClock(current)} / ${formatClock(duration)}`;
+                } else {
+                    if (!isDraggingProgress) {
+                        progress.value = '0';
+                    }
+                    timeLabel.textContent = '00:00 / 00:00';
+                }
+            }
+
+            function seekFromProgressValue() {
+                const duration = Number(audio.duration || 0);
+                if (!duration || !Number.isFinite(duration)) return;
+                const ratio = Math.max(0, Math.min(1, Number(progress.value || 0) / 1000));
+                audio.currentTime = ratio * duration;
+                updateProgressUI();
+            }
+
+            function updateWidgetPosition() {
+                if (!mainContainer) return;
+                const rect = mainContainer.getBoundingClientRect();
+                const expectedWidth = isExpanded ? 274 : 232;
+                const rightSpace = window.innerWidth - rect.right;
+                const canDockRightGutter = window.innerWidth >= 1280 && rightSpace >= expectedWidth + 14;
+
+                if (canDockRightGutter) {
+                    const left = Math.min(window.innerWidth - expectedWidth - 16, rect.right + 12);
+                    widget.style.left = `${left}px`;
+                    widget.style.right = 'auto';
+                    widget.style.top = '86px';
+                    widget.style.bottom = 'auto';
+                } else {
+                    widget.style.left = 'auto';
+                    widget.style.right = '16px';
+                    widget.style.top = 'auto';
+                    widget.style.bottom = '16px';
+                }
+            }
+
+            function drawIdleViz() {
+                vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+                vizCtx.strokeStyle = 'rgba(124, 190, 255, 0.55)';
+                vizCtx.lineWidth = 1.5;
+                vizCtx.beginPath();
+                vizCtx.moveTo(0, vizCanvas.height / 2);
+                vizCtx.lineTo(vizCanvas.width, vizCanvas.height / 2);
+                vizCtx.stroke();
+            }
+
+            function ensureAudioGraph() {
+                if (audioCtx) return;
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                audioCtx = new Ctx();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 128;
+                analyser.smoothingTimeConstant = 0.82;
+                sourceNode = audioCtx.createMediaElementSource(audio);
+                sourceNode.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                freqData = new Uint8Array(analyser.frequencyBinCount);
+            }
+
+            function stopVisualizer() {
+                if (vizFrame) {
+                    cancelAnimationFrame(vizFrame);
+                    vizFrame = null;
+                }
+                drawIdleViz();
+            }
+
+            function startVisualizer() {
+                if (!analyser || !freqData) {
+                    drawIdleViz();
+                    return;
+                }
+                if (vizFrame) return;
+                const render = () => {
+                    if (!analyser || !freqData) {
+                        stopVisualizer();
+                        return;
+                    }
+                    analyser.getByteFrequencyData(freqData);
+                    vizCtx.clearRect(0, 0, vizCanvas.width, vizCanvas.height);
+
+                    const bars = 32;
+                    const gap = 2;
+                    const barWidth = (vizCanvas.width - (bars - 1) * gap) / bars;
+                    for (let i = 0; i < bars; i += 1) {
+                        const val = freqData[i] / 255;
+                        const h = Math.max(2, val * (vizCanvas.height - 2));
+                        const x = i * (barWidth + gap);
+                        const y = vizCanvas.height - h;
+                        const grad = vizCtx.createLinearGradient(0, y, 0, vizCanvas.height);
+                        grad.addColorStop(0, 'rgba(130, 210, 255, 0.95)');
+                        grad.addColorStop(1, 'rgba(84, 151, 255, 0.45)');
+                        vizCtx.fillStyle = grad;
+                        vizCtx.fillRect(x, y, barWidth, h);
+                    }
+                    vizFrame = requestAnimationFrame(render);
+                };
+                vizFrame = requestAnimationFrame(render);
+            }
+
+            function setExpanded(v) {
+                isExpanded = !!v;
+                body.style.display = isExpanded ? 'grid' : 'none';
+                toggle.textContent = isExpanded ? '收起' : '展开';
+                widget.classList.toggle('is-expanded', isExpanded);
+                updateWidgetPosition();
+            }
+
+            function updateTrackLabel() {
+                if (currentIndex < 0 || currentIndex >= tracks.length) {
+                    trackLabel.textContent = '未播放';
+                    return;
+                }
+                trackLabel.textContent = `正在播放: ${tracks[currentIndex].title}`;
+            }
+
+            function updatePlayBtn() {
+                playBtn.textContent = audio.paused ? '播放' : '暂停';
+            }
+
+            function playTrack(idx) {
+                if (!tracks.length) return;
+                currentIndex = (idx + tracks.length) % tracks.length;
+                select.value = String(currentIndex);
+                audio.src = tracks[currentIndex].url;
+                progress.value = '0';
+                updateProgressUI();
+                updateTrackLabel();
+                statusLabel.textContent = '加载中...';
+                audio.play().then(updatePlayBtn).catch(() => {
+                    statusLabel.textContent = '点击播放开始';
+                    updatePlayBtn();
+                });
+            }
+
+            function loadTracks(list) {
+                tracks = list || [];
+                select.innerHTML = '';
+                if (!tracks.length) {
+                    const option = document.createElement('option');
+                    option.textContent = '暂无音频文件';
+                    option.value = '-1';
+                    select.appendChild(option);
+                    select.disabled = true;
+                    playBtn.disabled = true;
+                    nextBtn.disabled = true;
+                    progress.disabled = true;
+                    trackLabel.textContent = '未检测到歌曲';
+                    statusLabel.textContent = '歌单为空';
+                    stopVisualizer();
+                    progress.value = '0';
+                    timeLabel.textContent = '00:00 / 00:00';
+                    return;
+                }
+
+                tracks.forEach((t, idx) => {
+                    const option = document.createElement('option');
+                    option.value = String(idx);
+                    option.textContent = t.title;
+                    select.appendChild(option);
+                });
+                select.disabled = false;
+                playBtn.disabled = false;
+                nextBtn.disabled = false;
+                progress.disabled = false;
+                currentIndex = 0;
+                select.value = '0';
+                audio.src = tracks[0].url;
+                statusLabel.textContent = '待机中';
+                progress.value = '0';
+                timeLabel.textContent = '00:00 / 00:00';
+                updateTrackLabel();
+            }
+
+            async function fetchTracks() {
+                try {
+                    const res = await fetch('/api/music/tracks');
+                    const data = await res.json();
+                    loadTracks(data.success ? data.tracks : []);
+                } catch (_) {
+                    loadTracks([]);
+                }
+            }
+
+            toggle.addEventListener('click', () => setExpanded(!isExpanded));
+            playBtn.addEventListener('click', () => {
+                if (!tracks.length) return;
+                ensureAudioGraph();
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                if (audio.paused) {
+                    if (!audio.src) {
+                        playTrack(currentIndex >= 0 ? currentIndex : 0);
+                    } else {
+                        audio.play().then(updatePlayBtn).catch(() => updatePlayBtn());
+                    }
+                } else {
+                    audio.pause();
+                    updatePlayBtn();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (!tracks.length) return;
+                playTrack(currentIndex + 1);
+            });
+
+            select.addEventListener('change', () => {
+                const idx = Number(select.value);
+                if (!Number.isFinite(idx) || idx < 0) return;
+                playTrack(idx);
+            });
+
+            volume.addEventListener('input', () => {
+                audio.volume = Number(volume.value || 0.6);
+            });
+
+            progress.addEventListener('mousedown', () => {
+                isDraggingProgress = true;
+            });
+            progress.addEventListener('touchstart', () => {
+                isDraggingProgress = true;
+            }, { passive: true });
+
+            progress.addEventListener('input', () => {
+                seekFromProgressValue();
+            });
+
+            const stopDragging = () => {
+                if (!isDraggingProgress) return;
+                isDraggingProgress = false;
+                seekFromProgressValue();
+            };
+            progress.addEventListener('mouseup', stopDragging);
+            progress.addEventListener('touchend', stopDragging);
+
+            audio.addEventListener('ended', () => {
+                if (!tracks.length) return;
+                playTrack(currentIndex + 1);
+            });
+            audio.addEventListener('loadedmetadata', updateProgressUI);
+            audio.addEventListener('timeupdate', updateProgressUI);
+            audio.addEventListener('play', () => {
+                updatePlayBtn();
+                statusLabel.textContent = '播放中';
+                ensureAudioGraph();
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                startVisualizer();
+            });
+            audio.addEventListener('pause', () => {
+                updatePlayBtn();
+                statusLabel.textContent = '已暂停';
+                stopVisualizer();
+            });
+            audio.addEventListener('error', () => {
+                statusLabel.textContent = '播放失败';
+                stopVisualizer();
+                updateProgressUI();
+            });
+
+            audio.volume = Number(volume.value || 0.6);
+            progress.disabled = true;
+            setExpanded(false);
+            drawIdleViz();
+            updateProgressUI();
+            updateWidgetPosition();
+            window.addEventListener('resize', updateWidgetPosition);
+            fetchTracks();
+        })();
+    </script>
+</body>
+</html>

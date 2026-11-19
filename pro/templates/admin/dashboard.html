@@ -1,0 +1,145 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<style>
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 20px; }
+    .stat-card { background: var(--nav); border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border: 1px solid var(--border); transition: transform 0.2s ease, box-shadow 0.2s ease; position: relative; overflow: hidden; }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
+    .stat-card.cpu::before { background: #58a6ff; }
+    .stat-card.mem::before { background: #3fb950; }
+    .stat-card.disk::before { background: #d29922; }
+    .stat-card.users::before { background: #a371f7; }
+    .stat-card.uptime::before { background: #8957e5; }
+    .stat-card h3 { margin: 0 0 15px 0; color: #8b949e; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-card .value { font-size: 32px; color: #fff; font-weight: bold; margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .stat-card .desc { font-size: 13px; color: #8b949e; margin-bottom: 12px;}
+    .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; margin-top: 15px; }
+    .progress-fill { height: 100%; transition: width 0.5s ease; border-radius: 4px;}
+    .progress-fill.safe { background: #3fb950; }
+    .progress-fill.warn { background: #d29922; }
+    .progress-fill.danger { background: #f85149; }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 10px;">
+    <h2 style="margin: 0; font-size: 24px;">系统仪表盘</h2>
+    <span id="last-update" style="color: #8b949e; font-size: 14px; background: rgba(255,255,255,0.05); padding: 5px 12px; border-radius: 20px;">系统状态加载中...</span>
+</div>
+
+<div class="dashboard-grid">
+    <div class="stat-card cpu">
+        <h3>CPU 使用率</h3>
+        <div class="value"><span id="cpu-val">0</span><span style="font-size:18px;color:#8b949e;">%</span></div>
+        <div class="desc" id="os-val">Loading...</div>
+        <div class="progress-bar"><div class="progress-fill" id="cpu-bar" style="width: 0%;"></div></div>
+    </div>
+    <div class="stat-card mem">
+        <h3>内存使用率</h3>
+        <div class="value"><span id="mem-val">0</span><span style="font-size:18px;color:#8b949e;">%</span></div>
+        <div class="desc" id="mem-desc">-- / -- GB</div>
+        <div class="progress-bar"><div class="progress-fill" id="mem-bar" style="width: 0%;"></div></div>
+    </div>
+    <div class="stat-card disk">
+        <h3>磁盘使用率</h3>
+        <div class="value"><span id="disk-val">0</span><span style="font-size:18px;color:#8b949e;">%</span></div>
+        <div class="desc" id="disk-desc">-- / -- GB</div>
+        <div class="progress-bar"><div class="progress-fill" id="disk-bar" style="width: 0%;"></div></div>
+    </div>
+    <div class="stat-card users">
+        <h3>平台总用户数</h3>
+        <div class="value" id="total-users-val">0</div>
+        <div class="desc">包含 <span id="admin-users-val" style="color:#58a6ff;font-weight:bold;">0</span> 名系统管理员</div>
+    </div>
+    <div class="stat-card uptime">
+        <h3>服务器连续运行</h3>
+        <div class="value" id="uptime-val" style="font-size: 26px;">0h 0m</div>
+        <div class="desc">在线时间不受重载影响</div>
+    </div>
+</div>
+
+<div style="margin-top: 30px; background: var(--nav); border-radius: 12px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); border: 1px solid var(--border);">
+    <h3 style="margin-top: 0; color: #c9d1d9; border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 20px;">系统负载实时曲线</h3>
+    <canvas id="sysChart" height="70"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    Chart.defaults.color = '#8b949e';
+    Chart.defaults.font.family = '-apple-system, sans-serif';
+
+    const ctx = document.getElementById('sysChart').getContext('2d');
+    const sysChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Array(30).fill(''),
+            datasets: [
+                { label: 'CPU Usage (%)', data: Array(30).fill(0), borderColor: '#58a6ff', backgroundColor: 'rgba(88, 166, 255, 0.1)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 },
+                { label: 'Memory Usage (%)', data: Array(30).fill(0), borderColor: '#3fb950', backgroundColor: 'rgba(63, 185, 80, 0.1)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 }
+            ]
+        },
+        options: { responsive: true, animation: { duration: 400, easing: 'linear' }, interaction: { intersect: false, mode: 'index' }, scales: { y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false } }, x: { display: false, grid: { display: false } } }, plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8 } } } }
+    });
+
+    function formatUptime(seconds) {
+        const d = Math.floor(seconds / 86400);
+        const h = Math.floor((seconds % 86400) / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = ((seconds % 60)).toFixed(0);
+        if (d > 0) return d + "天 " + h + "小时";
+        if (h > 0) return h + "小时 " + m + "分钟";
+        if (m > 0) return m + "分钟 " + s + "秒";
+        return s + "秒";
+    }
+
+    function updateColor(el, val) {
+        el.className = 'progress-fill';
+        if (val < 60) el.classList.add('safe');
+        else if (val < 85) el.classList.add('warn');
+        else el.classList.add('danger');
+    }
+
+    async function fetchStats() {
+        try {
+            const res = await fetch('/admin/api/stats');
+            if(!res.ok) return;
+            const data = await res.json();
+            
+            document.getElementById('cpu-val').textContent = data.cpu;
+            document.getElementById('cpu-bar').style.width = data.cpu + '%';
+            updateColor(document.getElementById('cpu-bar'), data.cpu);
+            document.getElementById('os-val').textContent = data.os;
+
+            document.getElementById('mem-val').textContent = data.mem;
+            document.getElementById('mem-desc').textContent = data.mem_used + " / " + data.mem_total;
+            document.getElementById('mem-bar').style.width = data.mem + '%';
+            updateColor(document.getElementById('mem-bar'), data.mem);
+
+            document.getElementById('disk-val').textContent = data.disk;
+            document.getElementById('disk-desc').textContent = data.disk_used + " / " + data.disk_total;
+            document.getElementById('disk-bar').style.width = data.disk + '%';
+            updateColor(document.getElementById('disk-bar'), data.disk);
+
+            document.getElementById('uptime-val').textContent = formatUptime(data.uptime);
+            document.getElementById('total-users-val').textContent = data.total_users;
+            document.getElementById('admin-users-val').textContent = data.admin_users;
+
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('last-update').innerHTML = '<span style="color:#3fb950;margin-right:5px;">●</span> 最新状态: ' + timeString;
+
+            sysChart.data.datasets[0].data.shift();
+            sysChart.data.datasets[0].data.push(data.raw_cpu);
+            sysChart.data.datasets[1].data.shift();
+            sysChart.data.datasets[1].data.push(data.mem);
+            sysChart.update('none');
+
+        } catch (e) {
+            console.error('Failed to fetch stats:', e);
+            document.getElementById('last-update').innerHTML = '<span style="color:#f85149;margin-right:5px;">●</span> 服务器断开连接';
+        }
+    }
+
+    fetchStats();
+    setInterval(fetchStats, 2500);
+</script>
+{% endblock %}
