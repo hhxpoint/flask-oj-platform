@@ -122,10 +122,6 @@ flask-oj-platform/
 
 ---
 
-## License
-
-MIT License，详见 [LICENSE](LICENSE)。
-
 <!-- project-chart:start -->
 
 ## Project Composition
@@ -134,3 +130,8 @@ MIT License，详见 [LICENSE](LICENSE)。
 
 <sub>547 files by type · snapshot 2026-12-02</sub>
 <!-- project-chart:end -->
+
+## License
+
+MIT License，详见 [LICENSE](LICENSE)。
+
